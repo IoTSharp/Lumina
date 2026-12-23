@@ -13,7 +13,7 @@
 | 基点 | 当前状态 |
 | --- | --- |
 | 实施起点 | `313fa0fb685c2579919e2e3d7256ae2f3b3b7021`，main，开始时工作区干净 |
-| 最新实现（已推送） | `78dd1fea8a963dc3de555c669a051adc3b53bb4d`，包含 G0/M0 实现与交接记录；HEAD、origin/main 和实际远端 main 一致 |
+| 最新实现（已推送） | `dd09cf555c03ced014674d988a3540bcacc800bb`，继续 M0 掩码文本、ApplicationContext 和 ListView 有限范围；HEAD、origin/main 和实际远端 main 一致 |
 | 本次交接 | 本轮先完成 G0 基线、AOT 宿主识别、CI 收敛与 M0 定向实现，再提交、推送和独立核验 SHA |
 | 工作区 | `D:\GitHub\Lumina` |
 | 交付 | 按既有约定提交、推送并核对 HEAD / origin/main / 实际远端；最终 SHA 和回读写入本文件与 `docs/roadmap/validation.md` |
@@ -45,6 +45,7 @@
 - PASS：固定基线和路线图校验均通过，包含 .NET 10.0.11、1095 类型、61240 成员、9047 接口成员、2204 任务 ID，Git 空白检查通过。
 - NOT_RUN：全量测试、Windows 真机/设计器/完整窗口交互、Linux/macOS 和本次 hosted CI 仍待执行。历史 064 FAIL、065 超时、UNKNOWN 和 NOT_RUN 均保留。
 - PASS：本轮修复后 NativeFormsDemo 原生 AOT 产物生成且展开日志无 IL2026/IL2046/IL3050 警告；可见启动、输入、模态、关闭、Designer 往返与现场验收仍待。
+- PASS：`dd09cf555c03ced014674d988a3540bcacc800bb` 已推送并由 `git ls-remote` 回读一致；本轮完整 `Lumina.slnx` Release 集成编译 0 错误，定向 M0 回归 19/19。该编译使用 `WarningLevel=0` 仅限制输出，既有警告基线仍按验证页保留。
 
 M0 尚不能整体标为完成。剩余真实代码包括 MaskedTextBox 完整成员/IME/Designer、完整列表集合 API/ImageList/分组/样式、外部宿主 COM/OLE、通用 ApplyResources、VirtualMode/OwnerDraw，以及真实窗口、Designer、完整交互和 Linux/macOS 验收。各范围继续使用原任务 ID，完成基础类不关闭完整控件或父项。真机验收依用户要求集中后置，不由本轮编译、AOT 发布或定向回归推导 98%。
 
