@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Separated the generated AOT component container's unnamed registration path from the trimming-sensitive named contract. Removed the redundant Windows-only `System.Resources.Extensions` reference whose assets were only placeholders.
 - Split the hosted CI workflow so the Windows NativeFormsDemo AOT publish and detailed log are collected independently of the full test job. The local Windows x64 AOT publish and WinForms/LuminaForms resource probes passed, while visible-window, Designer round-trip and full device acceptance remain open.
 - Corrected the quick-start examples and recorded the current G0/M0 evidence in the validation and roadmap documents.
+- Continued the M0 mine-clearing order with `MaskedTextBox` display/completion and prompt/password contracts, `ApplicationContext` one-shot main-form close signaling, and the first `ListView` selection/hit-test entrypoints. Added bounded no-window regressions while keeping real HWND, Designer, AOT interaction and platform checks open.
+- Marked only the newly evidenced subscopes as complete or partial in their task pages. `MaskedTextBox-003/004` are ✅ code-complete, `ApplicationContext-04` and `ListView-04` remain 🟡 because their real-window and broader lifecycle boundaries are still open.
 
 ### Roadmap ordering — 2026-12-23
 

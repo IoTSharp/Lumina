@@ -14,6 +14,8 @@ G0/M0 本轮的编译、回归、资源和发布回执保存在 `artifacts/g0-m0
 - M0 定向回归 PASS：新增退出、集合归属和句柄重建测试 8/8；Application/OLE、键盘队列、生命周期、同步上下文、集合和句柄相关回归 47/47；历史 CI 的两个失败场景本机已复验通过。完整全量测试仍未重跑。
 - M0 资源探针 PASS：WinForms、Lumina.Forms 以及 Windows x64 Native AOT 三个无窗口探针均通过真实 Demo 位图解码、文化回退、重复查找身份、释放后重载和像素摘要校验。NativeFormsDemo 和 Lumina.NotepadDemo 的 Windows x64 Native AOT 发布均通过，NativeFormsDemo 最终产物为 NativeFormsDemo.exe，SHA256 e600b72b03056a50ea3aec7669ec95f763e90d41400ac9d64598e294ac0deb9e。探针不证明可见窗口交互或 Designer 往返。
 - M0 CI 收敛：.github/workflows/ci.yml 将完整 NativeFormsDemo AOT 发布拆为独立 Windows job，并保留测试结果与详细 AOT 日志上传。远端基点 26e591c 的历史 CI 仍是 6,622/6,624，两个失败分别是键盘焦点时序和旧内层泵行为，本轮已保留测试并修复实现。
+- 2026-12-24 M0 继续排雷：完整 `Lumina.slnx` Release 集成编译为 0 错误、0 警告，使用 `WarningLevel=0` 和关闭分析器仅控制本次输出，不代表全仓库警告清零。掩码文本、ApplicationContext 生命周期、ListView 选择入口四类定向回归共 19/19 通过。
+- 本轮新增范围的实际回归仅覆盖无窗口模型和句柄未创建安全路径。ListView native selection/hit-test、ApplicationContext 真实主窗/托盘/多 UI 线程、MaskedTextBox 真实焦点/失焦与剪贴板、Designer、完整 Native AOT 交互及 Linux/macOS 仍为 NOT_RUN。
 
 - 接续实现集成 Release 编译 PASS：完整 `Lumina.slnx` 双目标，0 错误、1332 警告，22.58 秒；警告未通过全局抑制隐藏。旧 1040 警告结果仍保留为接续前基点。
 - 接续新增无窗口回归 PASS：MaskedTextBox、ListView/ImageList/Group、ThreadExceptionDialog 共 12/12；既有 `ListViewItemImageTests` 363/363。真实窗口、Designer、设备和完整交互仍 NOT_RUN。

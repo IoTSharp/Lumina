@@ -54,6 +54,74 @@ public sealed class MaskedTextBoxModelTests
     }
 
     [Fact]
+    public void MaskDefaultsAndCompletionTrackRequiredAndOptionalPositions()
+    {
+        using var scope = new ModelScope();
+        using var control = new MaskedTextBox("00-00");
+
+        Assert.True(control.AllowPromptAsInput);
+        Assert.Equal('_', control.PromptChar);
+        Assert.Equal('\0', control.PasswordChar);
+        Assert.False(control.UseSystemPasswordChar);
+        Assert.False(control.HidePromptOnLeave);
+        Assert.Equal(MaskFormat.IncludeLiterals, control.TextMaskFormat);
+        Assert.Equal(MaskFormat.IncludeLiterals, control.CutCopyMaskFormat);
+        Assert.False(control.MaskCompleted);
+        Assert.False(control.MaskFull);
+
+        control.Text = "12";
+        Assert.False(control.MaskCompleted);
+        Assert.False(control.MaskFull);
+
+        control.Text = "1234";
+        Assert.True(control.MaskCompleted);
+        Assert.True(control.MaskFull);
+    }
+
+    [Fact]
+    public void PromptAndPasswordDisplaySettingsRaiseTextChangedOnlyWhenTextChanges()
+    {
+        using var scope = new ModelScope();
+        using var control = new MaskedTextBox("00-00") { Text = "12" };
+        int changes = 0;
+        control.TextChanged += (_, _) => changes++;
+
+        control.PromptChar = '#';
+        Assert.Equal(0, changes);
+
+        control.TextMaskFormat = MaskFormat.IncludePromptAndLiterals;
+        Assert.Equal(1, changes);
+        Assert.Equal("12-##", control.Text);
+
+        control.PromptChar = '$';
+        Assert.Equal(2, changes);
+        Assert.Equal("12-$$", control.Text);
+        control.PromptChar = '$';
+        Assert.Equal(2, changes);
+
+        control.PasswordChar = '*';
+        control.UseSystemPasswordChar = true;
+        control.HidePromptOnLeave = true;
+        Assert.Equal(2, changes);
+        Assert.Equal("12-$$", control.Text);
+        Assert.Equal(3, control.TextLength);
+    }
+
+    [Fact]
+    public void AllowPromptAsInputTreatsPromptCharactersAsUnassignedPositions()
+    {
+        using var scope = new ModelScope();
+        using var control = new HookMaskedTextBox("C") { AllowPromptAsInput = false };
+        var failures = new List<MaskedTextResultHint>();
+        control.MaskInputRejected += (_, e) => failures.Add(e.RejectionHint);
+
+        control.PressCharacter('_');
+
+        Assert.Equal(string.Empty, control.Text);
+        Assert.Empty(failures);
+    }
+
+    [Fact]
     public void RejectedCharactersRespectPartialAndAtomicReplacementPolicies()
     {
         using var scope = new ModelScope();

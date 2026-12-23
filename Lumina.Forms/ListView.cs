@@ -8,6 +8,8 @@ public partial class ListView : Control
     private readonly ListViewItemCollection _items;
     private readonly ColumnHeaderCollection _columns;
     private readonly ListViewGroupCollection _groups;
+    private readonly SelectedListViewItemCollection _selectedItems;
+    private readonly SelectedIndexCollection _selectedIndices;
     private ImageList? _smallImageList;
     private ImageList? _largeImageList;
     private ImageList? _stateImageList;
@@ -37,6 +39,8 @@ public partial class ListView : Control
         _items = new ListViewItemCollection(this);
         _columns = new ColumnHeaderCollection(this);
         _groups = new ListViewGroupCollection(this);
+        _selectedItems = new SelectedListViewItemCollection(this);
+        _selectedIndices = new SelectedIndexCollection(this);
         SetStyle(ControlStyles.UserPaint, false);
         Margin = new Padding(6);
     }

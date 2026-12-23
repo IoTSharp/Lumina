@@ -33,6 +33,7 @@
 - `ListView` 已补嵌套集合兼容入口、ImageList SafeHandle/键映射/重建与消费释放、ListViewGroup/GroupCollection 所属和 LVGROUP 原生同步；默认 View 为 LargeIcon。
 - `Application` 已补外部宿主顶层窗口快照、模态期间动态窗口 scope、嵌套 scope 转移、宿主消息泵寿命边界和 ThreadExceptionDialog 默认路径。
 - 资源构建链已补 NRBF 四字段 Font → LFR1 primitive 记录，生成的 AOT 组件容器分离匿名注册和名称契约；原始 Designer/resx 不改。
+- 2026-12-24 继续按 M0 排雷顺序推进：`MaskedTextBox-003/004` 的显示、完成状态和提示符/密码确定范围已标 ✅；`ApplicationContext-04` 增加主窗 `FormClosed`/`HandleDestroyed` 一次性退出通知并保持 🟡；`ListView-04` 增加选择集合、焦点/顶部项、可见性、矩形和命中测试入口并保持 🟡。新增无窗口/未建句柄回归共 19/19 通过。
 
 上述范围均为父任务内的部分代码完成，不能关闭完整控件、Application、资源/AOT 或平台验收任务。完整 OLE/COM 宿主、ImageStream/Designer streamer、通用 ApplyResources、VirtualMode/OwnerDraw、真实窗口/Designer/完整交互和 Linux/macOS 仍开放。
 
@@ -46,6 +47,8 @@
 - PASS：本轮修复后 NativeFormsDemo 原生 AOT 产物生成且展开日志无 IL2026/IL2046/IL3050 警告；可见启动、输入、模态、关闭、Designer 往返与现场验收仍待。
 
 M0 尚不能整体标为完成。剩余真实代码包括 MaskedTextBox 完整成员/IME/Designer、完整列表集合 API/ImageList/分组/样式、外部宿主 COM/OLE、通用 ApplyResources、VirtualMode/OwnerDraw，以及真实窗口、Designer、完整交互和 Linux/macOS 验收。各范围继续使用原任务 ID，完成基础类不关闭完整控件或父项。真机验收依用户要求集中后置，不由本轮编译、AOT 发布或定向回归推导 98%。
+
+本轮编码后，下一排雷仍留在 M0 的未完成边界。优先顺序是 ApplicationContext 的无主窗/多窗口/取消关闭与宿主并发、ListView 的原生选择通知和剩余集合契约、MaskedTextBox 的输入通知/类型验证，然后才进入 G1 Windows 真实窗口和 Designer/AOT 交互闸门。不得把 19/19 定向通过解释为真实窗口或 98% 兼容验收。
 
 ## 工作与资源
 

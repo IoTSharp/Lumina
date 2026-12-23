@@ -10,6 +10,7 @@
 
 - ✅ `MaskedTextBox-001`：`MaskedTextBox` 已直接继承 `TextBoxBase`，提供标准 mask/provider 构造、只读 provider 快照、Culture/FormatProvider、MaskFormat/InsertKeyMode 及事件参数契约。
 - 🟡 `MaskedTextBox-002～008`：已接入真实 `MaskedTextProvider` 的空掩码、替换/插入/删除、选区、提示符/密码显示、拒绝策略、剪贴板消息和 AOT 安全的已知类型验证；完整官方成员、IME/Designer/平台行为仍未关闭。
+- 2026-12-24 M0 轻量回归：补充默认值、`MaskCompleted`/`MaskFull`、提示符/密码显示、`AllowPromptAsInput` 拒绝和 `TextChanged` 边界。`MaskedTextBox-003`、`MaskedTextBox-004` 的确定范围代码已接入，真实焦点/失焦、剪贴板和窗口行为仍按父项后置验收。
 - PASS：5 项无窗口模型回归；`net10.0`/`net10.0-windows` 定向编译通过；当前集成 Release 编译 0 错误。真实窗口、Designer、完整 AOT 运行和跨平台验收为 NOT_RUN。
 
 ## 按依赖排序的任务
@@ -20,8 +21,8 @@
 |---|---|---|---|
 | MaskedTextBox-001 | P0 | ✅ | 已改为 `MaskedTextBox : TextBoxBase`；补标准构造重载、空掩码私有模型、只读 `MaskedTextProvider` 快照、Culture/FormatProvider 与相关枚举/事件参数类型。真实 UI/Designer/AOT 运行仍按父项验收。 |
 | MaskedTextBox-002 | P1 | 🟡 | Mask=空字符串从存值改实际模型；标准掩码字符、必填/可选、文字转义、大小写与区域分隔符逐个用真实 WinForms 输入记录验收。 |
-| MaskedTextBox-003 | P1 | ⬜ | Text、TextLength、SelectedText、MaskCompleted、MaskFull、TextMaskFormat、CutCopyMaskFormat；包括提示符/文字的显示、返回与复制内容分开验证。 |
-| MaskedTextBox-004 | P1 | ⬜ | PromptChar、PasswordChar、UseSystemPasswordChar、AllowPromptAsInput、HidePromptOnLeave：默认值及不允许字符的异常，聚焦/失焦不误修改数据。 |
+| MaskedTextBox-003 | P1 | ✅ | 已实现并通过无窗口模型回归：Text、TextLength、SelectedText、MaskCompleted、MaskFull、TextMaskFormat、CutCopyMaskFormat 以及提示符/文字显示规则。真实窗口剪贴板和平台验收仍按父项后置。 |
+| MaskedTextBox-004 | P1 | ✅ | 已实现并通过无窗口模型回归：PromptChar、PasswordChar、UseSystemPasswordChar、AllowPromptAsInput、HidePromptOnLeave 的默认值、参数校验、拒绝路径和显示刷新。真实焦点/失焦及原生输入行为仍按父项后置。 |
 | MaskedTextBox-005 | P1 | ⬜ | AsciiOnly、SkipLiterals、ResetOnPrompt、ResetOnSpace、RejectInputOnFirstFailure；插入/删除/覆盖、跳过字面量、部分失败粘贴与替换选区的确切结果。 |
 | MaskedTextBox-006 | P1 | ⬜ | InsertKeyMode、IsOverwriteMode、IsOverwriteModeChanged，Insert键和代码赋值联动；光标/选区在非法输入后位置与基线一致。 |
 | MaskedTextBox-007 | P1 | ⬜ | MaskChanged、MaskInputRejected、TextChanged：参数 Position/RejectionHint、BeepOnError、多个拒绝字符的事件次数和顺序分别记录。 |
@@ -45,7 +46,7 @@
 
 ## 已完成任务
 
-本轮 `MaskedTextBox-001` 的定义范围已在上方任务表标记 ✅；完整控件父项及其余成员仍开放。变更历史统一见根目录 [CHANGELOG](../../../CHANGELOG.md)。
+本轮 `MaskedTextBox-001`、`MaskedTextBox-003`、`MaskedTextBox-004` 的定义范围已在上方任务表标记 ✅；完整控件父项及其余成员仍开放。变更历史统一见根目录 [CHANGELOG](../../../CHANGELOG.md)。
 
 ## 官方依据
 

@@ -185,7 +185,7 @@ public partial class MaskedTextBox : TextBoxBase
             if (!MaskProvider.IsValidPasswordChar(value))
                 throw new ArgumentException("The password character is not valid.", nameof(value));
             if (value == PromptChar)
-                throw new InvalidOperationException("PasswordChar and PromptChar must be different.");
+                throw new ArgumentException("PasswordChar and PromptChar must be different.", nameof(value));
             if (_passwordChar == value) { return; }
             if (!_useSystemPasswordChar) { _provider.PasswordChar = value; }
             _passwordChar = value;
@@ -205,7 +205,7 @@ public partial class MaskedTextBox : TextBoxBase
             if (!MaskProvider.IsValidInputChar(value))
                 throw new ArgumentException("The prompt character is not valid.", nameof(value));
             if (value == PasswordChar)
-                throw new InvalidOperationException("PromptChar and PasswordChar must be different.");
+                throw new ArgumentException("PromptChar and PasswordChar must be different.", nameof(value));
             string previous = Text;
             _provider.PromptChar = value;
             RefreshDisplay();

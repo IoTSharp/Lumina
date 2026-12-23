@@ -1,6 +1,6 @@
 # ApplicationContext
 
-🟡 **现状：**已实现标准 ApplicationContext 与 Run(Context) 接线；MainForm/Tag、退出策略与资源归属的代码已完成，真实 Windows 多窗体/无窗托盘、模态与并发运行验收后置。
+🟡 **现状：**已实现标准 ApplicationContext 与 Run(Context) 接线；MainForm/Tag、退出策略与资源归属的代码已完成。2026-12-24 又补上了 `FormClosed` 与 `HandleDestroyed` 的一次性退出信号，避免主窗关闭重复触发 `ThreadExit`。真实 Windows 多窗体/无窗托盘、模态与并发运行验收后置。
 
 - 固定基线：`b83f534` / WinForms 引用程序集 10.0.11，2026-10-15。
 - [完整成员与继承成员](../api/ApplicationContext.md) · [基础前置](../foundations.md) · [三平台边界](../platforms.md) · [98%计量](../coverage.md)。未在正文逐字展开的成员仍逐行验收，不靠任务数计算兼容率。
@@ -14,7 +14,7 @@
 | ✅ | P0 / ApplicationContext-01 | 标准两种构造、MainForm、Tag、ThreadExit、IDisposable、finalizer/受保护扩展钩子已实现；保持固定 WinForms 名称及签名。编译与必要托管回归见[验证](../validation.md)，运行验收后置。 |
 | ✅ | P0 / ApplicationContext-02 | MainForm 替换时解除旧 HandleDestroyed 订阅并连接新主窗；重建句柄不退出，真正销毁时先解绑再调用 OnMainFormClosed/ExitThreadCore。隐藏与关闭分别处理，退出请求固定发往关联循环线程。 |
 | ✅ | P1 / ApplicationContext-03 | ExitThread 调用虚 ExitThreadCore 并以 Context 为 sender 发 ThreadExit；显式重复请求按标准继续发事件，主窗销毁先解绑而不重复退出。派生 override 顺序保留，不把结束进程写入 Context。 |
-| ⬜ | P1 / ApplicationContext-04 | 验证无 MainForm 的 Run(Context)、托盘退出、多窗口先后关闭、更换 MainForm、Close 被取消和独立多 UI 线程。 |
+| 🟡 | P1 / ApplicationContext-04 | 已补主窗 `FormClosed`/`HandleDestroyed` 双路径的一次性退出通知、主窗替换时的订阅清理和无窗口回归；无 MainForm 的 Run(Context)、托盘退出、多窗口先后关闭、更换 MainForm、Close 被取消、独立多 UI 线程及真实窗口运行仍待。 |
 | ✅ | P1 / ApplicationContext-05 | Dispose(bool) 只释放当前 MainForm、解除寿命订阅、清空引用；二次 Dispose 不再释放，finalizer 不释放托管主窗。Form 的投递队列随其既有 Dispose 路径关闭，其他 Context 的窗口由各自循环管理。 |
 | ✅ | P1 / ApplicationContext-06 | Windows 接入同线程主消息泵及 WM_QUIT；Run()/Run(Form)/Run(Context) 都返回 void，无主窗 Context 持续运行至其退出请求，主循环拒绝非法嵌套。完整平台运行验证继续归04/V。 |
 | ⬜ | P2 / ApplicationContext-07 | Linux 映射 GtkApplication 的 hold/release 和窗口登记，允许无窗口 context 继续运行；窗口关闭不能无条件退出整个 GTK application。 |

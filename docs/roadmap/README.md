@@ -40,7 +40,7 @@
 | [LinkLabel](controls/LinkLabel.md) | M2 | 🟡 存在 | 106 / 74 / 74 | ⬜ / ⬜ / ⬜ | 🟡 部分完成；暂无独立任务完成记录 |
 | [TextBox](controls/TextBox.md) | M2 | 🟡 存在 | 110 / 79 / 92 | ⬜ / ⬜ / ⬜ | 🟡 部分完成；✅ TextBox-001a、TextBox-003a、TextBox-003b、TextBox-003c、TextBox-004a、TextBox-004b、TextBox-005a、TextBox-007a、TextBox-007b、TextBox-010a；其余任务未完成 |
 | [RichTextBox](controls/RichTextBox.md) | M2 | 🟡 存在 | 127 / 85 / 107 | ⬜ / ⬜ / ⬜ | 🟡 部分完成；✅ RichTextBox-001a、RichTextBox-002a、RichTextBox-002b、RichTextBox-002c、RichTextBox-003a、RichTextBox-003b、RichTextBox-003c、RichTextBox-003d、RichTextBox-003e、RichTextBox-003f、RichTextBox-004a、RichTextBox-004b、RichTextBox-004c、RichTextBox-004d、RichTextBox-005a、RichTextBox-005b、RichTextBox-005c、RichTextBox-005d、RichTextBox-007a、RichTextBox-008a、RichTextBox-011a；其余任务未完成 |
-| [MaskedTextBox](controls/MaskedTextBox.md) | M2 | 🟡 存在 | 123 / 83 / 92 | ⬜ / ⬜ / ⬜ | 🟡 部分完成；✅ MaskedTextBox-001；其余任务未完成 |
+| [MaskedTextBox](controls/MaskedTextBox.md) | M2 | 🟡 存在 | 123 / 83 / 92 | ⬜ / ⬜ / ⬜ | 🟡 部分完成；✅ MaskedTextBox-001、MaskedTextBox-003、MaskedTextBox-004；其余任务未完成 |
 | [NumericUpDown](controls/NumericUpDown.md) | M2 | 🟡 存在 | 111 / 75 / 86 | ⬜ / ⬜ / ⬜ | 🟡 部分完成；暂无独立任务完成记录 |
 | [DomainUpDown](controls/DomainUpDown.md) | M2 | ⬜ 缺失 | 108 / 75 / 84 | ⬜ / ⬜ / ⬜ | ⬜ 待实现；暂无独立任务完成记录 |
 | [DateTimePicker](controls/DateTimePicker.md) | M2 | 🟡 存在 | 103 / 77 / 74 | ⬜ / ⬜ / ⬜ | 🟡 部分完成；暂无独立任务完成记录 |

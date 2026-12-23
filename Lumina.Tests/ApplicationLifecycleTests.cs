@@ -51,6 +51,27 @@ public class ApplicationLifecycleTests
     }
 
     [Fact]
+    public void Context_FormClosedSignalsExitOnceAndHandleDestructionDoesNotDuplicateIt()
+    {
+        bool autoInstall = WindowsFormsSynchronizationContext.AutoInstall;
+        WindowsFormsSynchronizationContext.AutoInstall = false;
+        try
+        {
+            using var form = new HandlelessForm();
+            using var context = new ApplicationContext(form);
+            int exits = 0;
+            context.ThreadExit += (_, _) => exits++;
+
+            form.RaiseFormClosed();
+            form.RaiseHandleDestroyed();
+
+            Assert.Equal(1, exits);
+            Assert.Same(form, context.MainForm);
+        }
+        finally { WindowsFormsSynchronizationContext.AutoInstall = autoInstall; }
+    }
+
+    [Fact]
     public void Filters_ReentrantDispatchUsesOneSnapshotAndLeavesCallerMessageUnchanged()
     {
         var calls = new List<string>();
@@ -133,5 +154,7 @@ public class ApplicationLifecycleTests
     private sealed class HandlelessForm : Form
     {
         public void RaiseHandleDestroyed() => OnHandleDestroyed(EventArgs.Empty);
+
+        public void RaiseFormClosed() => OnFormClosed(new FormClosedEventArgs(CloseReason.UserClosing));
     }
 }

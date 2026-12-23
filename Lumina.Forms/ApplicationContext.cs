@@ -10,6 +10,7 @@ namespace Lumina.Forms;
 public class ApplicationContext : IDisposable
 {
     private Form? _mainForm;
+    private bool _mainFormExitSignaled;
 
     /// <summary>Creates a context without a main form.</summary>
     public ApplicationContext() : this(null) { }
@@ -30,9 +31,19 @@ public class ApplicationContext : IDisposable
         get => _mainForm;
         set
         {
-            if (_mainForm is not null) { _mainForm.HandleDestroyed -= OnMainFormHandleDestroyed; }
+            if (_mainForm is not null)
+            {
+                _mainForm.HandleDestroyed -= OnMainFormHandleDestroyed;
+                _mainForm.FormClosed -= OnMainFormFormClosed;
+            }
+
             _mainForm = value;
-            if (_mainForm is not null) { _mainForm.HandleDestroyed += OnMainFormHandleDestroyed; }
+            _mainFormExitSignaled = false;
+            if (_mainForm is not null)
+            {
+                _mainForm.HandleDestroyed += OnMainFormHandleDestroyed;
+                _mainForm.FormClosed += OnMainFormFormClosed;
+            }
         }
     }
 
@@ -60,9 +71,29 @@ public class ApplicationContext : IDisposable
     {
         if (sender is Form { RecreatingHandle: false })
         {
-            ((Form)sender).HandleDestroyed -= OnMainFormHandleDestroyed;
-            OnMainFormClosed(sender, e);
+            SignalMainFormClosed((Form)sender, e);
         }
+    }
+
+    private void OnMainFormFormClosed(object? sender, FormClosedEventArgs e)
+    {
+        if (sender is Form form)
+        {
+            SignalMainFormClosed(form, e);
+        }
+    }
+
+    private void SignalMainFormClosed(Form form, EventArgs e)
+    {
+        if (_mainFormExitSignaled || !ReferenceEquals(_mainForm, form))
+        {
+            return;
+        }
+
+        _mainFormExitSignaled = true;
+        form.HandleDestroyed -= OnMainFormHandleDestroyed;
+        form.FormClosed -= OnMainFormFormClosed;
+        OnMainFormClosed(form, e);
     }
 
     /// <summary>Disposes the main form owned by this context.</summary>
@@ -77,9 +108,11 @@ public class ApplicationContext : IDisposable
     {
         if (disposing && _mainForm is { } form)
         {
-            if (!form.IsDisposed) { form.Dispose(); }
             form.HandleDestroyed -= OnMainFormHandleDestroyed;
+            form.FormClosed -= OnMainFormFormClosed;
             _mainForm = null;
+            _mainFormExitSignaled = false;
+            if (!form.IsDisposed) { form.Dispose(); }
         }
     }
 }
