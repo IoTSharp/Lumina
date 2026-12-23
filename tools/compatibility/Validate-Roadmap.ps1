@@ -1,6 +1,8 @@
 param([switch]$ExportTasks)
 
 $ErrorActionPreference = 'Stop'
+if ($PSVersionTable.PSVersion.Major -lt 7) { throw 'PowerShell 7 or newer is required.' }
+$validationClock = [Diagnostics.Stopwatch]::StartNew()
 $taskRepoRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $roadmapRoot = Join-Path $taskRepoRoot 'docs/roadmap'
 $utf8 = [Text.UTF8Encoding]::new($false)
@@ -20,12 +22,37 @@ function Get-VerificationState([string]$statusText) {
     if ($statusText.Contains('🧪 验收通过')) { return 'verified' }
     return 'unverified'
 }
+$baseline = Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $roadmapRoot 'api/baseline.json') | ConvertFrom-Json
+if ($baseline.referencePackVersion -cne '10.0.11') {
+    $errors.Add("Expected reference pack 10.0.11, found $($baseline.referencePackVersion).")
+}
+# Stream CSV records instead of materializing the member tables or counting physical lines.
+function Get-InventoryCount([string]$file) {
+    $path = Join-Path $roadmapRoot "api/$file"
+    $count = (Import-Csv -LiteralPath $path -Encoding UTF8 | Select-Object -First 100000 | Measure-Object).Count
+    if ($count -ge 100000 -or $validationClock.Elapsed.TotalSeconds -ge 120) { throw "Inventory limit reached for $file." }
+    return $count
+}
 $types = Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $roadmapRoot 'api/types.json') | ConvertFrom-Json
+$expected = @{ baselineTypeCount = 1095; effectiveMemberRows = 61240; interfaceMemberRows = 9047 }
+$actual = @{
+    baselineTypeCount = $types.Count
+    effectiveMemberRows = Get-InventoryCount 'members.csv'
+    interfaceMemberRows = Get-InventoryCount 'interfaces.csv'
+}
+foreach ($field in $expected.Keys) {
+    if ($baseline.$field -ne $expected[$field] -or $actual[$field] -ne $expected[$field]) {
+        $errors.Add("$field expected $($expected[$field]), manifest $($baseline.$field), actual $($actual[$field]).")
+    }
+}
 $typeMap = @{}
 foreach ($type in $types) { $typeMap[$type.Type] = $type }
 function Test-DerivesFrom($item, [string]$baseName) {
     $node = $item
-    while ($null -ne $node) {
+    for ($depth = 0; $null -ne $node; $depth++) {
+        if ($depth -ge $types.Count -or $validationClock.Elapsed.TotalSeconds -ge 120) {
+            throw "Cyclic or timed out inheritance chain for $($item.Type)."
+        }
         if ($node.Type -eq $baseName -or $node.BaseType -eq $baseName) { return $true }
         $node = $typeMap[$node.BaseType]
     }
@@ -170,6 +197,16 @@ foreach ($document in $globalDocuments.Keys) {
     }
 }
 
+# Pin the ID set independently of the generated tasks.csv, descriptions, stages and status.
+[string[]]$sortedIds = @($taskIds)
+[Array]::Sort($sortedIds, [StringComparer]::Ordinal)
+$idStream = [IO.MemoryStream]::new($utf8.GetBytes($sortedIds -join "`n"))
+try { $taskIdHash = (Get-FileHash -InputStream $idStream -Algorithm SHA256).Hash }
+finally { $idStream.Dispose() }
+if ($tasks.Count -ne 2204 -or $taskIdHash -ne '977777dec56b099b83891b4aed141acea5511d6f059d288163bb9372fcddc3cc') {
+    $errors.Add("Expected the fixed 2204 task IDs, found $($tasks.Count) records and $($taskIds.Count) distinct IDs. Check task additions, removals and renames.")
+}
+
 $ownership = @(Import-Csv -LiteralPath (Join-Path $roadmapRoot 'api/ownership.csv') -Encoding UTF8)
 if ($ownership.Count -ne $types.Count) { $errors.Add('Ownership type count mismatch.') }
 $ownedTypes = [Collections.Generic.HashSet[string]]::new()
@@ -210,10 +247,9 @@ foreach ($page in $pageMap) {
 }
 
 $indexPath = Join-Path $roadmapRoot 'README.md'
-if ($ExportTasks) {
-    $rows = $tasks | Sort-Object Stage, Priority, Type, TaskId | ConvertTo-Csv -NoTypeInformation
-    [IO.File]::WriteAllText((Join-Path $roadmapRoot 'tasks.csv'), ($rows -join "`n") + "`n", $utf8)
-    $indexLines = @(foreach ($line in [IO.File]::ReadAllLines($indexPath, $utf8)) {
+$indexLines = [IO.File]::ReadAllLines($indexPath, $utf8)
+if ($ExportTasks -and $errors.Count -eq 0) {
+    $indexLines = @(foreach ($line in $indexLines) {
         if ($line -match '^\| \[(?<Type>[^]]+)\]\(controls/[^)]+\) \|') {
             $documentName = $Matches.Type
             $cells = @([regex]::Split($line.Trim().Trim('|'), '(?<!\\)\|') | ForEach-Object { $_.Trim() })
@@ -225,9 +261,8 @@ if ($ExportTasks) {
         elseif ($line -eq '| --- | --- | --- | --- | --- |') { '| --- | --- | --- | --- | --- | --- |' }
         else { $line }
     })
-    [IO.File]::WriteAllText($indexPath, ($indexLines -join "`n") + "`n", $utf8)
 }
-foreach ($line in [IO.File]::ReadAllLines($indexPath, $utf8)) {
+foreach ($line in $indexLines) {
     if ($line -notmatch '^\| \[(?<Type>[^]]+)\]\(controls/[^)]+\) \|') { continue }
     $documentName = $Matches.Type
     $cells = @([regex]::Split($line.Trim().Trim('|'), '(?<!\\)\|') | ForEach-Object { $_.Trim() })
@@ -235,8 +270,17 @@ foreach ($line in [IO.File]::ReadAllLines($indexPath, $utf8)) {
         $errors.Add("Stale index implementation state: $documentName (run -ExportTasks after reviewing its task page)")
     }
 }
+if ($ExportTasks -and $errors.Count -eq 0) {
+    $rows = $tasks | Sort-Object Stage, Priority, Type, TaskId | ConvertTo-Csv -NoTypeInformation
+    [IO.File]::WriteAllText((Join-Path $roadmapRoot 'tasks.csv'), ($rows -join "`n") + "`n", $utf8)
+    [IO.File]::WriteAllText($indexPath, ($indexLines -join "`n") + "`n", $utf8)
+}
 $report = [ordered]@{
+    referencePackVersion = $baseline.referencePackVersion
     baselineTypes = $types.Count
+    effectiveMemberRows = $actual.effectiveMemberRows
+    interfaceMemberRows = $actual.interfaceMemberRows
+    taskIdsSha256 = $taskIdHash
     allPublicControls = $allControls.Count
     concreteTopLevelControls = $concreteControls.Count
     publicToolStripItems = $toolStripItems.Count

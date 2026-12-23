@@ -1,6 +1,6 @@
 # 逐控件与公共任务索引
 
-更新：2026-11-11，用户已授权恢复 M0 公共基础、Application 与项目收敛代码。**本索引是当前实施状态入口，控件/公共任务页是状态的唯一维护来源**。完成的明确子范围在同页“已完成任务”标记；ID、状态与范围保留，父项不随子项完成。按日期/批次的变更历史统一放在根目录 [CHANGELOG](../../CHANGELOG.md)。实施列和 [tasks.csv](tasks.csv)仍由现有工具生成。
+更新：2026-12-24，当前范围为 G0 环境与基线、M0 公共基础、Application 和项目收敛。**本索引是当前实施状态入口，控件/公共任务页是状态的唯一维护来源**。完成的明确子范围在同页“已完成任务”标记；ID、状态与范围保留，父项不随子项完成。按日期/批次的变更历史统一放在根目录 [CHANGELOG](../../CHANGELOG.md)。实施列和 [tasks.csv](tasks.csv)仍由现有工具生成。
 
 [剩余路线](../../ROADMAP.md) · [依赖顺序](execution.md) · [公共基础](foundations.md) · [附属契约](contracts.md) · [平台闸门](platforms.md) · [仓库任务](project-consolidation.md) · [验证门槛](validation.md) · [变更历史](../../CHANGELOG.md) · [文档导航](../index.md)
 
@@ -77,7 +77,7 @@
 | [TreeNode](controls/TreeNode.md) | M3 | 🟡 存在 | 33 / 0 / 13 | ⬜ / ⬜ / ⬜ | 🟡 部分完成；暂无独立任务完成记录 |
 | [TreeNodeCollection](controls/TreeNodeCollection.md) | M3 | 🟡 存在 | 4 / 0 / 26 | ⬜ / ⬜ / ⬜ | 🟡 部分完成；✅ TreeNodeCollection-03、TreeNodeCollection-09；其余任务未完成 |
 | [ListViewItem](controls/ListViewItem.md) | M0→M2b | 🟡 存在 | 22 / 0 / 8 | ⬜ / ⬜ / ⬜ | 🟡 部分完成；✅ ListViewItem-01a、ListViewItem-01b、ListViewItem-01c、ListViewItem-04a、ListViewItem-04b、ListViewItem-06a；其余任务未完成 |
-| [ColumnHeader](controls/ColumnHeader.md) | M3 | 🟡 存在 | 13 / 1 / 4 | ⬜ / ⬜ / ⬜ | ⬜ 开发任务待实现；已有类型待逐项核实；暂无独立任务完成记录 |
+| [ColumnHeader](controls/ColumnHeader.md) | M3 | 🟡 存在 | 13 / 1 / 4 | ⬜ / ⬜ / ⬜ | 🟡 部分完成；暂无独立任务完成记录 |
 | [ListViewGroup](controls/ListViewGroup.md) | M3 | ⬜ 缺失 | 13 / 0 / 1 | ⬜ / ⬜ / ⬜ | 🟡 部分完成；暂无独立任务完成记录 |
 | [ListViewSubItem](controls/ListViewSubItem.md) | M3 | 🟡 存在 | 7 / 0 / 2 | ⬜ / ⬜ / ⬜ | 🟡 部分完成；✅ ListViewSubItem-01a、ListViewSubItem-01b、ListViewSubItem-02a、ListViewSubItem-02b、ListViewSubItem-02c、ListViewSubItem-02d、ListViewSubItem-02e、ListViewSubItem-02f、ListViewSubItem-03a、ListViewSubItem-06a；其余任务未完成 |
 | [Binding](controls/Binding.md) | M3 | ⬜ 缺失 | 14 / 3 / 2 | ⬜ / ⬜ / ⬜ | ⬜ 待实现；暂无独立任务完成记录 |

@@ -28,7 +28,7 @@
 | 🟡 | P1 | `ListViewGroupCollection-02` | 已补 Add/AddRange/Insert/Remove/RemoveAt/Clear、IndexOf/Contains 及返回值的确定范围；完整异常和重入行为仍待。 |
 | 🟡 | P1 | `ListViewGroupCollection-03` | 已补整数/key 索引器、替换组、缺失 key 和大小写查找的确定范围；完整 null/重复键标准对照仍待。 |
 | 🟡 | P1 | `ListViewGroupCollection-04` | 已补 Count/CopyTo/GetEnumerator/接口属性；枚举修改和不兼容 IList 对象的完整标准差分仍待。 |
-| 🟡 | P1 | `ListViewGroupCollection-05` | 已接 Group.ListView、Group.Items、ListViewItem.Group 归属、跨 ListView 拒绝和移除回落。 |
+| 🟡 | P1 | `ListViewGroupCollection-05` | 已接 Group.ListView、Group.Items、ListViewItem.Group 归属、跨 ListView 拒绝和移除回落。旧无主集合替换、移除或清空时保留实际宿主。完整重入和失败回滚仍待。 |
 | ⬜ | P2 | `ListViewGroupCollection-06` | ShowGroups=false、VirtualMode、排序/视图切换、句柄创建前后修改，组集合与可见组头实际同步。 |
 | ⬜ | P2 | `ListViewGroupCollection-07` | 插入/删除当前组、默认组、折叠状态/任务链接/子标题等Group属性更新；native ID不直接充当托管集合索引。 |
 | ⬜ | P2 | `ListViewGroupCollection-08` | 设计器Groups.AddRange静态初始化、键/Name序列化和AOT；移除/Dispose不释放条目共享ImageList/字体。 |

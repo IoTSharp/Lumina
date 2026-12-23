@@ -9,17 +9,17 @@
 | ID | 状态 | 工作与验收 | 对应文档 |
 | --- | --- | --- | --- |
 | FND-001 | 🟡 | 既有Control/Form/TextBoxBase/RichTextBox继承保持；ButtonBase及按钮族已完成确定范围。MaskedTextBox现已直接继承TextBoxBase并使用真实MaskedTextProvider，仍缺完整成员/IME/Designer/平台验收及其他派生共享成员，不由基础类存在关闭父项 | [ButtonBase](controls/ButtonBase.md)、[TextBoxBase](controls/TextBoxBase.md)、[RichTextBox](controls/RichTextBox.md)、[MaskedTextBox](controls/MaskedTextBox.md) |
-| FND-002 | 🟡 | 已补标准ApplicationContext、主循环/模态泵、多UI循环登记、退出取消预检、外部宿主窗口scope、动态新增窗口禁用和ThreadExceptionDialog默认路径；既有InvokeAsync/队列失败终止保持。完整COM/OLE宿主、极端退出/重入/并发和真实模态运行仍缺，真机验证集中后置 | [Application](controls/Application.md)、[ApplicationContext](controls/ApplicationContext.md)、[ThreadExceptionDialog](controls/ThreadExceptionDialog.md)、[线程上下文](controls/WindowsFormsSynchronizationContext.md) |
-| FND-003 | 🟡 | 既有列表条目/子项构造、集合与未挂接样式保持；本轮补ListView Items/Columns嵌套集合、ImageList键/索引与SafeHandle、Group所属/默认组回落及真实LVM同步。ImageStream/Designer、完整通知/样式/VirtualMode/OwnerDraw、复杂重入与平台仍缺 | [ListView](controls/ListView.md)、[ImageList](controls/ImageList.md)、[ListViewGroup](controls/ListViewGroup.md)、[ListViewGroupCollection](controls/ListViewGroupCollection.md)、[ListViewItem](controls/ListViewItem.md)、[TreeView](controls/TreeView.md)、[TreeNodeCollection](controls/TreeNodeCollection.md) |
+| FND-002 | 🟡 | 已补标准ApplicationContext、主循环/模态泵、多UI循环登记、退出取消预检、外部宿主窗口scope、动态新增窗口禁用和ThreadExceptionDialog默认路径；既有InvokeAsync/队列失败终止保持。退出两阶段响应动态登记，旧 RunMessageLoop 保留调用方窗口，嵌套泵传递退出码并保留 OLE。完整COM/OLE宿主、极端退出/重入/并发和真实模态运行仍缺，真机验证集中后置 | [Application](controls/Application.md)、[ApplicationContext](controls/ApplicationContext.md)、[ThreadExceptionDialog](controls/ThreadExceptionDialog.md)、[线程上下文](controls/WindowsFormsSynchronizationContext.md) |
+| FND-003 | 🟡 | 既有列表条目/子项构造、集合与未挂接样式保持；已接ListView Items/Columns嵌套集合、ImageList键/索引与SafeHandle、Group所属/默认组回落及真实LVM同步。项和列的公共集合视图共享宿主存储，旧无主集合编辑保留实际所属。ImageStream/Designer、完整通知/样式/VirtualMode/OwnerDraw、复杂重入与平台仍缺 | [ListView](controls/ListView.md)、[ImageList](controls/ImageList.md)、[ListViewGroup](controls/ListViewGroup.md)、[ListViewGroupCollection](controls/ListViewGroupCollection.md)、[ListViewItem](controls/ListViewItem.md)、[TreeView](controls/TreeView.md)、[TreeNodeCollection](controls/TreeNodeCollection.md) |
 | FND-004 | 🟡 | 018～026 Demo窗口证据保留；027 Native AOT原生窗口可见、程序BM_CLICK使Enable option 0→1、WM_CLOSE正常exit0且原HWND全部销毁。锁屏下物理鼠标命中未验收；模态、完整布局/业务交互、设计器/可访问性及018文字裁切仍未关闭 | [027证据](batches/027.md)、[原评估](../assessments/2026-10-15/README.md) |
-| FND-006 | 🟡 | 既有Bitmap内建byte[]/静态解码保持；本轮补Icon内联/ResXFileRef、Font字符串及NRBF四字段构建期转版本化primitive记录与运行期直接构造，Designer转换副本使用AOT安全组件容器并保留原始Designer/resx。通用ApplyResources、其他类型、完整Designer/AOT运行和标准BCL反射路径仍未闭环，无全局suppress | [资源解码](../../Lumina.Forms/Resources/ResourceManager.cs)、[构建转换](../../NativeFormsDemo/Build/BitmapResources.targets)、[平台依赖](dependencies.md) |
+| FND-006 | 🟡 | 既有Bitmap内建byte[]/静态解码保持；已接Icon内联/ResXFileRef、Font字符串及NRBF四字段构建期转版本化primitive记录与运行期直接构造，Designer转换副本使用AOT安全组件容器并保留原始Designer/resx。匿名注册与带名称契约分离，两个 Demo 目标的位图探针通过。通用ApplyResources、其他类型、完整Designer/AOT运行和标准BCL反射路径仍未闭环，无全局suppress | [资源解码](../../Lumina.Forms/Resources/ResourceManager.cs)、[构建转换](../../NativeFormsDemo/Build/BitmapResources.targets)、[平台依赖](dependencies.md) |
 
 ## P1：所有控件共享的工作
 
 | ID | 状态 | 任务细节与验收 |
 | --- | --- | --- |
 | FND-010 | 🟡 | 018的Control-06a完成集合/Parent及Windows重挂；019修复隐藏重挂的中间VisibleChanged，391行参考/JIT现全部相同。IList.Insert按标准不支持，AOT32条非零下界数组fixture未执行CopyTo仍保留。完整布局/继承通知、派生异常/重入全部组合与跨平台仍缺 |
-| FND-011 | 🟡 | 019～049句柄/消息/销毁边界与停车WM_COMMAND连接保留；067的Control-17f另记自有停车WM_NOTIFY来源HWND连接，069的17g仅补必要原生返回值与Form来源识别。原反射父Form销毁/重建寿命、其他WM_NOTIFY结果语义/完整反射、全部派生状态恢复、自定义Param AOT、关闭竞态与三平台仍缺，Created隐藏属性差异保留 |
+| FND-011 | 🟡 | 019～049句柄/消息/销毁边界与停车WM_COMMAND连接保留；067的Control-17f另记自有停车WM_NOTIFY来源HWND连接，069的17g仅补必要原生返回值与Form来源识别。重建按创建时的通知接收者判断，保留重挂编辑框的撤销栈。子窗口移走后原 Form 单独销毁的寿命关系、其他WM_NOTIFY结果语义/完整反射、全部派生状态恢复、自定义Param AOT、关闭竞态与三平台仍缺，Created隐藏属性差异保留 |
 | FND-012 | 🟡 | 002～025资源/释放范围保留；026的Control-08c补HWND已销毁后异常继续正常托管阶段，原错和后续错不丢失；正常Parent/child/Site失败及活HWND失败保留短路重试。其余图像/菜单/派生资源、完整异常事务/事件解绑与竞态仍缺，不由局部收尾关闭父项 |
 | FND-013 | 🟡 | 018/022基础外观父链、023 Styles/UserPaint保留；024补BackgroundImage通知传播及基础可见父子透明/alpha；031补RightToLeft托管继承、Win32 RTL扩展样式和重建保持。Application/Site/ActiveX ambient、Cursor、滚动/主题/全部派生透明、DPI和完整Designer默认仍缺；默认palette三条前景差异保留 |
 | FND-014 | 🟡 | 009～021基础Bounds/通知/客户区/MinMax/默认布局与测量保留；035修正AutoSizeMode数值，038补UserControl标准AutoSize属性/事件公开并继续复用共享布局。043的WordWrap与046的BorderStyle复用条件父布局/首选缓存失效；完整派生测量/约束/RTL/DPI/重入、继承属性和平台仍缺 |
@@ -37,6 +37,8 @@
 | FND-026 | 🟡 | 038的UserControl-02d补AutoSize属性/事件的标准公开与设计器序列化声明，限定元数据不等于Designer往返通过。ISupportInitialize/BeginInit/EndInit、IExtenderProvider、其余DefaultValue/DefaultEvent/DesignerSerializationVisibility、.resx/文化/图像/图标及保存/关闭/重开设计器仍待 |
 
 ## 已完成任务
+
+- ✅ FND-002 的逆序退出、已登记线程内旧消息泵嵌套与 OLE 保留，FND-003 的共享集合视图，FND-011 的重挂编辑框句柄保留，FND-006 的组件容器裁剪契约，均完成限定范围。回归和待验边界见[验证记录](validation.md)。
 
 完成行和当前表共同构成完整任务台账；按日期/批次的变更与状态纠正记录统一见根目录 [CHANGELOG](../../CHANGELOG.md)。当前开放门槛统一见[验证](validation.md)。
 

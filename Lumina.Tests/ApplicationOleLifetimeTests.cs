@@ -55,6 +55,26 @@ public sealed class ApplicationOleLifetimeTests
             Assert.Equal(baseline, ProbeOleInitialization());
         });
 
+    [Fact]
+    public void NestedRawPumpForwardsQuitCodeWithoutStartingASecondMainLoop()
+        => OnStaThread(() =>
+        {
+            using var control = new ProbeControl();
+            control.Callback = () =>
+            {
+                Assert.Throws<InvalidOperationException>(Application.Run);
+                PostQuitMessage(37);
+                Assert.Equal(37, Application.RunMessageLoop());
+                Assert.True(Application.MessageLoop);
+            };
+
+            Assert.True(PostMessageW(control.Handle, ProbeMessage, 0, 0));
+            Assert.Equal(37, Application.RunMessageLoop());
+            Assert.False(Application.MessageLoop);
+            PostQuitMessage(12);
+            Assert.Equal(12, Application.RunMessageLoop());
+        });
+
     private static int ProbeOleInitialization()
     {
         int result = OleInitialize(0);

@@ -16,9 +16,9 @@
 
 | 状态 | 优先级 / ID | 具体工作与验收 |
 | --- | --- | --- |
-| 🟡 | P0 / Application-01 | Run()/Run(Form)/Run(ApplicationContext) 的标准入口、主循环归属和模态独立消息泵已实现；本轮补外部宿主窗口 scope。极端重入/并发及历史028/029严格差分的实际重验仍待。 |
+| 🟡 | P0 / Application-01 | Run 的三个入口保持单一主循环，ShowDialog 使用模态泵。旧 RunMessageLoop 可借用当前泵，保留调用方窗体，内层 WM_QUIT 交回外层。多线程并发及 028/029 严格差分仍待。 |
 | 🟡 | P0 / Application-03 | 默认 context 安装/还原、多 UI 循环、activation/OLE 清理及外部宿主模态保留边界已接入；完整 COM 宿主、关闭竞态和真实多 UI/模态运行仍待。 |
-| 🟡 | P1 / Application-04 | Exit()/Exit(CancelEventArgs) 预检 FormClosing.Cancel，取消则不主动销毁窗口，通过后完成关闭；Context/各 UI 循环分别请求退出，ThreadExit/ApplicationExit 在循环清理后触发。极端重入/动态新窗、原生失败和完整多 UI 退出运行验收仍待。 |
+| 🟡 | P1 / Application-04 | Exit 两阶段按登记逆序执行，预检时优先查询回调新增窗口，取消后可重试。FormClosed 新增窗口继续关闭，递归 Exit 不重入。Context 与 UI 线程退出通知保持。跨线程阻塞、原生失败和并发关闭仍待。 |
 | ✅ | P1 / Application-05 | 标准 FormCollection/OpenForms 已实现，保持稳定集合对象、索引/名称查询和集合锁；首次显示登记、隐藏保留、关闭/释放移除。既有 HashSet 不再作为公开集合；Windows 可见/隐藏/多线程实际运行验收后置。 |
 | 🟡 | P1 / Application-06 | 已接 AddMessageFilter/RemoveMessageFilter/FilterMessage/IMessageFilter 的线程列表及重入快照；公共 filter 的 ref 修改供后续过滤器观察，不改最终 MSG。GetMessage=-1 抛 Win32Exception，WM_QUIT 传递退出码；原有键盘预处理保留。完整快捷键、IsDialogMessage/外部宿主仍待。 |
 | 🟡 | P1 / Application-07 | Idle/RaiseIdle、DoEvents、模态通知、MessageLoop/AllowQuit 及宿主循环回调已实现；本轮补外部窗口快照和动态窗口纳入 scope。实际宿主/模态运行仍待。 |
@@ -26,7 +26,7 @@
 | ⬜ | P1 / Application-09 | EnableVisualStyles、RenderWithVisualStyles/UseVisualStyles/VisualStyleState、SetCompatibleTextRenderingDefault 调用时机和实际控件影响对照；初始化后重复/过晚设置行为一致。 |
 | ⬜ | P1 / Application-10 | 实现 SetDefaultFont、SetColorMode、ColorMode/SystemColorMode/IsDarkModeEnabled 的 .NET10 契约，与现有 Lumina theme 的可选覆盖关系清楚；默认字体/系统颜色消息变化实际传播。 |
 | 🟡 | P1 / Application-11 | 040的11a线程HKL/集合/消息连接保留；041的11b补Current getter/setter的真实OleRequired前置。CurrentCulture/UseWaitCursor、完整输入法/模态与OLE宿主context仍缺；部分服务不关闭父项。 |
-| 🟡 | P2 / Application-12 | OleRequired 线程引用配对、Context/模态退出、RegisterMessageLoop/UnregisterMessageLoop 和外部宿主保留/恢复边界已实现。IMsoComponentManager/完整 COM 宿主、路径/元数据/Restart 等仍待。 |
+| 🟡 | P2 / Application-12 | OleRequired 线程引用配对、Context/模态退出、RegisterMessageLoop/UnregisterMessageLoop 和外部宿主保留/恢复边界已实现。内层原生泵返回保留外层 OLE 引用。IMsoComponentManager/完整 COM 宿主、路径/元数据/Restart 等仍待。 |
 | ⬜ | P1 / Application-13 | Native AOT 全 Demo 真正可见主窗、输入、模态、关闭/退出后进程正常结束；资源/TypeConverter 的 IL2026/IL3053 追具体路径，测试不能只看 publish exit code。 |
 | 🟡 | P1 / Application-14 | activation handle/cookie 继续归属本线程；主循环/独立模态最外层退出后才释放，并汇总清理异常。窗口销毁不再决定全局退出；完整样式策略、外部宿主/多 UI/极端模态与实际运行仍待。 |
 | ⬜ | P2 / Application-15 | Linux 用 GtkApplication/GApplication + GMainContext 投递；Run(Context) 保持 application hold/release 与无窗口托盘模式；不能启动第二个互相竞争的 GTK 主循环。 |
@@ -42,6 +42,8 @@
 Font/Image/Icon/Graphics 的公开 System.Drawing.Common 类型身份属于共同前置；内部换 GTK/AppKit 不会自动解决，不能把普通图形能力排除来抬高可移植分数。Windows 消息/OLE 等真实专属契约逐成员审核并记录 🚫；该状态不等于 Windows 已完成。
 
 ## 已完成任务
+
+- ✅ Application-01/04/12 的有限范围已实现，含旧消息泵嵌套、退出码、OLE 延后释放与退出两阶段动态登记。测试见 `ApplicationOleLifetimeTests`、`ApplicationKeyboardPreprocessingTests` 和 `M0ApplicationExitTests`。
 
 ✅ 表示该行定义范围代码完成；父项的剩余代码与平台验收仍按当前任务表记录。
 

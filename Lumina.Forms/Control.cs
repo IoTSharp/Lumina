@@ -104,6 +104,7 @@ public partial class Control : Component, IWin32Window, ISynchronizeInvoke
     private bool _topLevel;
     private nint _parkingWindow;
     private bool _parkingWindowIsNotificationParent;
+    private WeakReference<Control>? _reflectParent;
     private bool _applyingBounds;
     private nint _handle;
     private bool _created;
@@ -2887,6 +2888,10 @@ public partial class Control : Component, IWin32Window, ISynchronizeInvoke
             try
             {
                 if (_handle != createdHandle) { RegisterNativeHandle(createdHandle); }
+                // Native controls can continue notifying their creation parent
+                // after SetParent. Do not keep a detached parent alive.
+                _reflectParent = parentHandle != 0 && FromHandle(parentHandle) is { } receiver
+                    ? new(receiver) : null;
                 if (!Win32.GetWindowRect(createdHandle, out Win32.RECT bounds))
                 {
                     throw new Win32Exception(Marshal.GetLastWin32Error());
@@ -3019,6 +3024,8 @@ public partial class Control : Component, IWin32Window, ISynchronizeInvoke
             if (!_recreatingHandle) { _threadDispatcher = null; }
             _originalWindowProc = 0;
             _handle = 0;
+            _reflectParent = null;
+            _parentRecreatingHandle = false;
             _trackingMouseEvent = false;
             _created = false;
             try { ReleaseNativeFont(); }
@@ -3084,7 +3091,7 @@ public partial class Control : Component, IWin32Window, ISynchronizeInvoke
         {
             foreach (Control child in children)
             {
-                if (child._handle == 0) { continue; }
+                if (child._handle == 0 || child._parent != this) { continue; }
                 child._parentRecreatingHandle = true;
                 Marshal.SetLastPInvokeError(0);
                 nint previous = Win32.SetParent(child._handle, child.GetParkingWindow());
@@ -3111,11 +3118,18 @@ public partial class Control : Component, IWin32Window, ISynchronizeInvoke
             {
                 foreach (Control child in children)
                 {
+                    if (!child._parentRecreatingHandle) { continue; }
                     if (child._handle != 0 && child._parent == this)
                     {
                         child.ReparentNativeWindow();
+                    }
+                    child._parentRecreatingHandle = false;
+                    // Rebuild only children whose notification receiver was
+                    // replaced. A moved EDIT keeps its HWND and native undo.
+                    if (child._parent == this && child._reflectParent?.TryGetTarget(out Control? receiver) == true
+                        && ReferenceEquals(receiver, this))
+                    {
                         child.RecreateHandle();
-                        child._parentRecreatingHandle = false;
                     }
                 }
             }

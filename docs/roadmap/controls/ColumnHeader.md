@@ -12,7 +12,7 @@
 
 ## 当前结论 · 🟡
 
-当前 sealed 普通对象，仅 Text/Width/TextAlign；标准是 Component/ICloneable，现有 Width 默认0、Text 为空，而 .NET10.0.11 参考端实测 Width=60、Text="ColumnHeader"、TextAlign=Left、DisplayIndex=-1。Columns 实际是顶层 ColumnHeaderCollection，标准类型为 ListView.ColumnHeaderCollection，且未接原生列。
+现有 `ColumnHeader` 可继承并实现 `Component`、`ICloneable`。标准嵌套集合与 `ListView.Columns` 共享列、索引与释放逻辑，保留顶层兼容入口，列更新已连接原生同步。Width 默认 60，Text 初值仍为空，与参考端 `"ColumnHeader"` 有差异，DisplayIndex 重排与原生读回待验。
 
 - 标准继承/契约：`ColumnHeader : Component, ICloneable`；集合标准嵌套在 ListView。
 - 代码证据：[当前源码](../../../Lumina.Forms/ListViewSupport.cs)。
@@ -22,10 +22,10 @@
 
 | 状态 | 优先级 | 任务 | 范围与可验收结果 |
 | --- | --- | --- | --- |
-| ⬜ | P0 | `ColumnHeader-01` | 恢复 Component/构造/ICloneable/可继承契约；列集合嵌套类型和 Add/Insert 返回值及重载按标准，已有顶层兼容类型如何保留单列评估。 |
-| ⬜ | P0 | `ColumnHeader-02` | Text/Width/TextAlign、Name/ImageKey/Tag 默认固定 .NET10 样本；负 Width=-1/-2 自动按内容/表头调整的语义与非法值区分。 |
-| ⬜ | P1 | `ColumnHeader-03` | ListView/Index/DisplayIndex、列添加/插入/删除/重排；逻辑索引与显示索引分离，重复宿主和同列重复加入按官方规则。 |
-| ⬜ | P1 | `ColumnHeader-04` | Text/Width/TextAlign/DisplayIndex 运行时变更，LVM_GETCOLUMN 与表头位置可读回；属性值不能仅存托管字段。 |
+| 🟡 | P0 | `ColumnHeader-01` | 已有可继承 Component、ICloneable、嵌套列集合和顶层兼容入口。完整构造、克隆、重载与返回值仍待逐项对照。 |
+| 🟡 | P0 | `ColumnHeader-02` | Width 初值 60，Text 为空与参考端有差异。TextAlign、Name/ImageKey/Tag 仍需完整对照；负 Width=-1/-2 自动按内容/表头调整的语义与非法值区分。 |
+| 🟡 | P1 | `ColumnHeader-03` | ListView/Index 随共享列集合添加、删除和 Dispose 更新，旧无主集合清空不再解绑实际宿主。DisplayIndex、重排及完整异常规则仍待。 |
+| 🟡 | P1 | `ColumnHeader-04` | Text/Width/TextAlign/DisplayIndex 变更会请求列同步，LVM_GETCOLUMN 与表头位置可读回；属性值不能仅存托管字段。 |
 | ⬜ | P1 | `ColumnHeader-05` | ImageIndex/ImageKey/ImageList 与 ListView.SmallImageList，表头图像/文字对齐、key/index 互斥及图像列表替换。 |
 | ⬜ | P1 | `ColumnHeader-06` | 用户拖宽/重排映射 ColumnWidthChanging（可取消）/ColumnWidthChanged/ColumnReordered，取消后托管与表头顺序/宽度保持一致。 |
 | ⬜ | P2 | `ColumnHeader-07` | AutoResize(ColumnHeaderAutoResizeStyle)、ListView.AutoResizeColumn/Columns，空列/隐藏项/长文本/DPI/RTL；View 切换保留宽度。 |
@@ -56,6 +56,8 @@ NSTableColumn/title/width/headerCell，NSTableView 列重排和 resize 通知更
 Windows 使用 `NativeFormsDemo` 固定双目标对照：`net10.0-windows` 保持真实 WinForms 与设计器，`net10.0` 保持 Lumina.Forms 和 Native AOT。数据模型、资源、事件处理代码尽量共用；不能通过 Demo 特殊分支掩盖库缺口。平台验证记录附 SDK、OS、GUI 后端版本与 AOT 发布/实际启动证据。
 
 ## 已完成任务
+
+- ✅ ColumnHeader-03 的共享索引与释放范围已实现，见 `M0CollectionOwnershipTests`。
 
 当前尚无已关闭的代码范围；变更历史统一见根目录 [CHANGELOG](../../../CHANGELOG.md)。
 

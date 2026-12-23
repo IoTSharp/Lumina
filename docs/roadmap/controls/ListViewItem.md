@@ -23,7 +23,7 @@
 | 状态 | 优先级 | 任务 | 范围与可验收结果 |
 | --- | --- | --- | --- |
 | 🟡 | P0 | `ListViewItem-01` | string、无参和 string[] 基础构造及 Text/首子项一致性已完成；imageIndex/imageKey/group/颜色字体等其余构造不随子项完成而关闭。 |
-| 🟡 | P1 | `ListViewItem-02` | ListView/Index/Remove已连接实际Items所属，移除后可重新挂接；Bounds/Position、EnsureVisible/查找/编辑和不同View模式仍待。 |
+| 🟡 | P1 | `ListViewItem-02` | ListView/Index/Remove已连接实际Items所属，公共构造的集合与宿主共享索引，无主集合后续编辑不解除真实归属，移除后可重新挂接；Bounds/Position、EnsureVisible/查找/编辑和不同View模式仍待。 |
 | ⬜ | P1 | `ListViewItem-03` | Selected/Focused/Checked/StateImageIndex、对应 ListView 选择/复选事件和 native 状态；Items.Clear 后旧对象属性回落规则。 |
 | 🟡 | P1 | `ListViewItem-04` | 批次014完成Name/Tag/ToolTipText未挂接首范围（04a），017完成未挂接ImageIndex/ImageKey状态及互斥（04b）。ImageList解析/裁剪、已挂接native/Tooltip、完整所属、IndentCount/Group、组/图像列表重建同步、中文Designer及标准图像转换器/编辑器仍缺，不随04b关闭。 |
 | 🟡 | P1 | `ListViewItem-05` | 既有SubItems集合/API保持；本轮补Text/主子项集合变更通知所属ListView，真实LVM_SETITEM写回并清除被删除列的旧文字。完整所属、所有接口/并发压力和样式消费仍待。 |

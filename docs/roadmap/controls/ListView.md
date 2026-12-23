@@ -24,9 +24,9 @@
 
 | 状态 | 优先级 | 任务 | 范围与可验收结果 |
 | --- | --- | --- | --- |
-| 🟡 | P0 | `ListView-01` | 基础条目构造与Text/首子项一致性保留；本轮补Items/Columns的宿主所属、替换移除释放与真实原生同步。其余构造/精确集合接口及ColumnHeader完整继承默认仍待，父项保持部分。 |
+| 🟡 | P0 | `ListView-01` | 基础条目构造与Text/首子项一致性保留；Items/Columns 已支持同一宿主多个集合视图共享存储、替换移除释放与真实原生同步。其余构造/精确集合接口及ColumnHeader完整继承默认仍待，父项保持部分。 |
 | 🟡 | P0 | `ListView-02` | 已修View=LargeIcon、FullRowSelect=false/GridLines=false的实际native样式；其余MultiSelect、HideSelection、LabelEdit、CheckBoxes、VirtualMode默认及完整原生读回仍待。 |
-| 🟡 | P1 | `ListView-03` | 已补 Items/Columns 增删插入/清空、索引替换/Name 键查找、跨宿主拒绝、标准嵌套集合类型及 LVM 项/列同步；子项文字变更立即同步。完整成员重载、列通知重入和真实交互检查仍待。 |
+| 🟡 | P1 | `ListView-03` | 已补 Items/Columns 增删插入/清空、索引替换/Name 键查找、跨宿主拒绝、标准嵌套集合类型及 LVM 项/列同步；子项文字变更立即同步，公共构造的集合与宿主共用项和列。完整成员重载、列通知重入和真实交互检查仍待。 |
 | ⬜ | P1 | `ListView-04` | SelectedItems/SelectedIndices、FocusedItem、TopItem、EnsureVisible/GetItemAt/HitTest/GetItemRect；鼠标、Ctrl/Shift、键盘、程序选择产生 SelectedIndexChanged/ItemSelectionChanged 的顺序和批量次数。 |
 | 🟡 | P1 | `ListView-05` | View五值通过LVM_SETVIEW生效，ColumnHeader文字/宽度/对齐更新重新提交；完整Alignment/AutoArrange/TileSize、DisplayIndex及可取消表头通知仍待。 |
 | ⬜ | P1 | `ListView-06` | CheckBoxes、CheckedItems/CheckedIndices、StateImageList、ItemCheck（可改 NewValue）、ItemChecked 与 DoubleClick/ItemActivate；区分 checkbox 点击和普通选择。 |
@@ -62,6 +62,8 @@ Details/List 用 NSTableView；LargeIcon/SmallIcon/Tile 用 NSCollectionView，�
 Windows 使用 `NativeFormsDemo` 固定双目标对照：`net10.0-windows` 保持真实 WinForms 与设计器，`net10.0` 保持 Lumina.Forms 和 Native AOT。数据模型、资源、事件处理代码尽量共用；不能通过 Demo 特殊分支掩盖库缺口。平台验证记录附 SDK、OS、GUI 后端版本与 AOT 发布/实际启动证据。
 
 ## 已完成任务
+
+- ✅ ListView-01/03 的公共集合构造与归属范围已实现。`M0CollectionOwnershipTests` 检查跨视图增删替换、索引和列释放。
 
 当前尚无已关闭的代码范围；变更历史统一见根目录 [CHANGELOG](../../../CHANGELOG.md)。
 

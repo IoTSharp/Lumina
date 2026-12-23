@@ -115,11 +115,15 @@ public class ColumnHeader : Component, ICloneable
 
 public class ColumnHeaderCollection : IList, IEnumerable<ColumnHeader>
 {
-    private readonly List<ColumnHeader> _headers = [];
+    private readonly List<ColumnHeader> _headers;
     private readonly ListView? _owner;
 
-    public ColumnHeaderCollection() { }
-    internal ColumnHeaderCollection(ListView owner) => _owner = owner;
+    public ColumnHeaderCollection() => _headers = [];
+    internal ColumnHeaderCollection(ListView owner, List<ColumnHeader> headers)
+    {
+        _owner = owner;
+        _headers = headers;
+    }
     public int Count => _headers.Count;
     public bool IsReadOnly => false;
     public ColumnHeader this[int index] => _headers[index];
@@ -130,7 +134,10 @@ public class ColumnHeaderCollection : IList, IEnumerable<ColumnHeader>
 
     public void Clear()
     {
-        foreach (ColumnHeader header in _headers) { header.ListView = null; }
+        if (_owner is not null)
+        {
+            foreach (ColumnHeader header in _headers) { header.ListView = null; }
+        }
         _headers.Clear();
         _owner?.SynchronizeColumns();
     }
@@ -222,7 +229,7 @@ public class ColumnHeaderCollection : IList, IEnumerable<ColumnHeader>
     {
         ColumnHeader header = _headers[index];
         _headers.RemoveAt(index);
-        header.ListView = null;
+        if (_owner is not null) { header.ListView = null; }
         _owner?.SynchronizeColumns();
     }
 
@@ -248,13 +255,17 @@ public class ColumnHeaderCollection : IList, IEnumerable<ColumnHeader>
 
 public class ListViewItemCollection : IList, IEnumerable<ListViewItem>
 {
-    private readonly List<ListViewItem> _items = [];
+    private readonly List<ListViewItem> _items;
     private readonly ListView? _owner;
     private readonly ListViewGroup? _group;
 
-    public ListViewItemCollection() { }
-    internal ListViewItemCollection(ListView owner) => _owner = owner;
-    internal ListViewItemCollection(ListViewGroup group) => _group = group;
+    public ListViewItemCollection() => _items = [];
+    internal ListViewItemCollection(ListView owner, List<ListViewItem> items)
+    {
+        _owner = owner;
+        _items = items;
+    }
+    internal ListViewItemCollection(ListViewGroup group) : this() => _group = group;
     public bool IsReadOnly => false;
     public int Count => _items.Count;
     public ListViewItem this[int index]
@@ -265,7 +276,7 @@ public class ListViewItemCollection : IList, IEnumerable<ListViewItem>
             ListViewItem old = _items[index];
             if (ReferenceEquals(value, old)) { return; }
             ValidateItem(value);
-            if (_group is null) old.AttachToListView(null); else old.AttachToGroup(null);
+            Detach(old);
             _items[index] = value;
             Attach(value);
             SynchronizeOwner();
@@ -306,10 +317,7 @@ public class ListViewItemCollection : IList, IEnumerable<ListViewItem>
 
     public void Clear()
     {
-        foreach (ListViewItem item in _items)
-        {
-            if (_group is null) item.AttachToListView(null); else item.AttachToGroup(null);
-        }
+        foreach (ListViewItem item in _items) { Detach(item); }
         _items.Clear();
         SynchronizeOwner();
     }
@@ -351,7 +359,7 @@ public class ListViewItemCollection : IList, IEnumerable<ListViewItem>
     {
         ListViewItem item = _items[index];
         _items.RemoveAt(index);
-        if (_group is null) item.AttachToListView(null); else item.AttachToGroup(null);
+        Detach(item);
         SynchronizeOwner();
     }
 
@@ -378,6 +386,13 @@ public class ListViewItemCollection : IList, IEnumerable<ListViewItem>
     {
         if (_group is null) item.AttachToListView(_owner);
         else { item.Group?.Items.Remove(item); item.AttachToGroup(_group); }
+    }
+
+    private void Detach(ListViewItem item)
+    {
+        // Legacy standalone collections do not own items added to a control later.
+        if (_group is not null) item.AttachToGroup(null);
+        else if (_owner is not null) item.AttachToListView(null);
     }
 
     private void SynchronizeOwner()

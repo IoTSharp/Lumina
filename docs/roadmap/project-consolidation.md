@@ -33,12 +33,14 @@
 
 | ID | 优先级/状态 | 工作及验收 |
 | --- | --- | --- |
-| REP-001 | P0 🟡 | CI已接完整NativeFormsDemo net10.0/win-x64还原、Native AOT发布及产物上传；固定双目标解决方案构建保持。Hosted CI本次运行、可见启动/主窗操作/正常退出及集中Windows真机仍未验收 |
-| REP-003 | P1 🟡 | 已建立[Forms/Core依赖清单](dependencies.md)，Core真实DWM入口显式限制Windows，公开类型身份保持。Windows两目标保留官方Drawing；Linux自有Drawing提供者/传递资产选择、GTK/AppKit后端及运行仍待 |
-| REP-004 | P1 🟡 | README定位与主包README保持，快速开始中无效Lumina.WinForms命名空间已修为实际System.Windows.Forms扩展入口；全部消费示例与真实迁移/平台差异仍需逐项核查，不由单行修复关闭完整任务 |
+| REP-001 | P0 🟡 | 已修复 Windows 构建宿主缺少 OS 时的 AOT 误判，完整 Demo 已本机发布。CI 独立运行固定基线、完整 Demo 发布与日志上传。可见启动、操作、退出及集中真机仍待，实际 CI 结果见[验证记录](validation.md)。 |
+| REP-003 | P1 🟡 | 已建立[Forms/Core依赖清单](dependencies.md)，Core真实DWM入口显式限制Windows，公开类型身份保持。Windows 两目标保留官方 Drawing，设计器目标通过 WindowsDesktop 引用资源扩展，移除无有效编译/运行资产的重复包；Linux自有Drawing提供者/传递资产选择、GTK/AppKit后端及运行仍待 |
+| REP-004 | P1 🟡 | [快速开始](../quickstart.md)已按目标区分包、命名空间、主题与 AOT 前提。仍需独立安装、消费代码编译及真实应用迁移验收。 |
 | REP-005 | P2 ⬜ | 若图标生成/安装器确实不再使用，再逐文件清理；每项以引用扫描和构建验证为准，不一次性大扫除 |
 
 ## 已完成任务
+
+- ✅ REP-001/003/004 的 Windows 宿主识别、固定库存与任务 ID 校验、双目标引用核对和快速开始更正已完成。CI 全量测试与完整 AOT 发布独立报告。
 
 ### 已完成任务（历史台账）
 

@@ -26,7 +26,7 @@
 | 🟡 | P1 / Control-14 | 023的14a、024的14b完成基础背景图像/真实HWND透明绘制，051的14c补词删除必要内部redraw计数；RTL/mirror、滚动viewport、TabPage主题透明、全部派生owner draw/消息反射/缓冲分配失败与资源压力仍缺。不能由基础Control/消息回归关闭完整绘制，022/023历史原始差异保留。 |
 | ⬜ | P1 / Control-15 | 实现 DataBindings/BindingContext/DataContext 与变化传播、拖放/IDataObject/剪贴板、AccessibleName/Description/Role/AccessibilityObject；各领域引用对应独立任务，不能全部留为存值。 |
 | ⬜ | P1 / Control-16 | DesignerSerializationVisibility/DefaultValue/DefaultEvent、ISupportInitialize、.resx Font/Image/Icon/TypeConverter 的消费和裁剪路径逐项验证；真实 VS 设计器与 Native AOT 运行均有证据。 |
-| 🟡 | P1 / Control-17 | 002～049的USER32/生命周期及17e、067的17f保持；069的17g仅补必要WM_NOTIFY结果回传及Form来源HWND识别。原反射父Form销毁/重建的完整关系、其他WM_NOTIFY结果语义/完整反射、创建参数自定义对象AOT封送、所有派生同步/状态恢复及资源/关闭竞态仍缺，不由限定回归关闭整个Windows后端。 |
+| 🟡 | P1 / Control-17 | 002～049的USER32/生命周期及17e、067的17f保持；069的17g仅补必要WM_NOTIFY结果回传及Form来源HWND识别。现按创建时的通知接收者判断重建，原 Form 在子窗移走后单独销毁的关系、其他WM_NOTIFY结果语义/完整反射、创建参数自定义对象AOT封送、所有派生同步/状态恢复及资源/关闭竞态仍缺，不由限定回归关闭整个Windows后端。 |
 | ⬜ | P2 / Control-18 | Linux 用真实 GtkWidget 和 shared GMainContext；非交互宿主可用 GtkFixed，焦点/输入/可访问性用原生 controller。HWND/WndProc 等 Windows 消息契约单列，普通布局/Font/Image 不任意排除。 |
 | ⬜ | P3 / Control-19 | macOS 用 NSView/NSControl 与 AppKit 主线程，target-action/delegate 映射标准事件；翻转坐标与 key-view loop 统一处理，native 指针不能冒称 HWND。 |
 | ⬜ | 验收 / Control-V | 逐属性/事件/方法与官方端比较签名、默认、运行变更、取消、异常、事件顺序和释放；NativeFormsDemo 保持双目标与静态 .Designer.cs/.resx，真实设计器往返、AOT 发布后交互/正常退出、原生资源与可访问性有证据。三平台分别验收，未实现/只存值/未运行均不得标 🧪 验收通过。 |
@@ -40,6 +40,8 @@
 Font/Image/Icon/Graphics 的公开 System.Drawing.Common 类型身份属于共同前置；内部换 GTK/AppKit 不会自动解决，不能把普通图形能力排除来抬高可移植分数。Windows 消息/OLE 等真实专属契约逐成员审核并记录 🚫；该状态不等于 Windows 已完成。
 
 ## 已完成任务
+
+- ✅ Control-17 已区分原接收者和当前父窗口重建。`M0HandleOwnershipTests` 覆盖编辑框从另一窗体或停车窗重挂时的 HWND、撤销与通知，以及重建期间首次创建的子窗口。
 
 ✅ 表示该行定义范围代码完成；父项的剩余代码与平台验收仍按当前任务表记录。
 

@@ -9,11 +9,16 @@
 | `Lumina.Forms` | `net10.0-windows;net10.0`；引用 `Lumina.Core`；两个目标均直接引用官方 `System.Drawing.Common 10.0.0` | 当前实际实现为 Windows 原生控件。Windows 两个目标都使用官方 Drawing；无 RID 的工程构建继续保留这一现状。尚未接入 Linux 自有 Drawing 资产，不把无 RID 或 `net10.0` 自动解释成 Linux。 |
 | `Lumina.Core` | `net10.0-windows;net10.0`；无直接 Drawing/NuGet 运行时依赖 | `EffectKind`、`EffectOptions` 等类型身份保留；`LuminaWindow` 的真实 DWM 入口仅允许 Windows。 |
 | `Lumina.Ext.WinForms` | `net10.0-windows`、`UseWindowsForms=true`、引用 `Lumina.Core` | `System.Windows.Forms` 命名空间提供原有扩展方法；属于真实 WinForms 分支。 |
-| `NativeFormsDemo/net10.0-windows` | 真实 WinForms、`Lumina.Ext.WinForms`、`System.Resources.Extensions 10.0.5` | 保留设计器、原始 `.Designer.cs` / `.resx`；不是 Lumina.Forms 实现路径。 |
-| `NativeFormsDemo/net10.0` | `Lumina.Forms`、`Lumina.Core`、`PublishAot=true` | `BitmapResources.targets` 在中间目录转换五张 Bitmap 为内建 `byte[]` 资源及相应资源管理器引用，保留原始设计器文件；现已支持 Bitmap/Icon 字节与 Font 不变量字符串静态转换；二进制 Font、完整 ApplyResources/设计器往返及资源实际运行仍待。 |
+| `NativeFormsDemo/net10.0-windows` | 真实 WinForms、`Lumina.Ext.WinForms`、WindowsDesktop 框架中的 `System.Resources.Extensions` | 保留设计器、原始 `.Designer.cs` / `.resx`；不是 Lumina.Forms 实现路径。 |
+| `NativeFormsDemo/net10.0` | `Lumina.Forms`、`Lumina.Core`、`PublishAot=true` | `BitmapResources.targets` 在中间目录转换五张 Bitmap 为内建 `byte[]` 资源及相应资源管理器引用，保留原始设计器文件；现已支持 Bitmap/Icon 字节与 Font 不变量字符串、四字段 NRBF 静态转换。容器单独生成，匿名注册不调用带名称的反射契约。完整 ApplyResources、设计器往返与交互仍待。 |
 | `Lumina.Forms.Analyzers` | `net10.0`、Roslyn/Workspaces/Composition 构建依赖 | 工程按 `OutputItemType=Analyzer`、`ReferenceOutputAssembly=false` 引用，隔离应用发布属性；Forms 包把分析器放入 `analyzers/dotnet/cs`，不作为运行时 UI 依赖。 |
 
 Drawing 公共签名仍含 `System.Drawing.Font`、`Image`、`Bitmap`、`Icon`、`Graphics`。这些类型不能靠把 TFM 改成 `net10.0` 获得 Unix 实现。Windows 不引入 Drawing wrapper、facade 或自有提供者；Linux 的 `Lumina.Drawing.Common`、程序集完整身份、资源绑定、传递依赖和 AOT 选择继续按 XPL-002 推进，当前没有新增假定可用的包入口。
+
+## Windows 宿主与引用核查
+
+- 两个样例仅在真实 Windows 宿主且 `$(OS)` 为空时为 Native AOT 补 `Windows_NT`。部署目标仍由 RID 决定。未设置 `DisableUnsupportedError`，也不覆盖 SDK 或用户指定的非空值。
+- `NativeFormsDemo/obj/project.assets.json` 的 `net10.0` 路径包含 `Lumina.Forms`、`Lumina.Core`、官方 `System.Drawing.Common` 与 `Microsoft.Win32.SystemEvents`。`net10.0-windows` 使用 `Lumina.WinForms` 和 WindowsDesktop 框架。两条运行图均不带 Roslyn 或分析器。旧版显式资源扩展包在 Windows 目标只有 `_._` 占位资产，移除后两个目标的真实位图探针均通过。
 
 ## Windows 原生依赖
 

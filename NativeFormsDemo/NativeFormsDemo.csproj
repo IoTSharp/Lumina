@@ -15,6 +15,8 @@
 
 	<PropertyGroup Condition="'$(TargetFramework)' == 'net10.0'">
 		<PublishAot>true</PublishAot>
+		<!-- Native AOT checks the host OS independently of the target RID. Some build hosts omit OS. -->
+		<OS Condition="'$(OS)' == '' and $([MSBuild]::IsOSPlatform('Windows'))">Windows_NT</OS>
 		<UseLuminaForms>true</UseLuminaForms>
 		<!-- Bitmap resources become built-in byte[] resources in obj and decode directly in Lumina.Forms. -->
 		<CustomResourceTypesSupport>false</CustomResourceTypesSupport>
@@ -46,10 +48,6 @@
 		<Using Include="System.Windows.Forms" />
 		<Using Include="System.Drawing" />
   </ItemGroup>
-
-	<ItemGroup Condition="'$(TargetFramework)' == 'net10.0-windows'">
-	  <PackageReference Include="System.Resources.Extensions" Version="10.0.5" />
-	</ItemGroup>
 
   <Import Project="Build\BitmapResources.targets" Condition="'$(TargetFramework)' == 'net10.0'" />
 

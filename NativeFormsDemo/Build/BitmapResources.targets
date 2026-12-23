@@ -28,26 +28,36 @@
         var convertedSources = new List<Microsoft.Build.Framework.ITaskItem>();
         bool aotComponentContainerAdded = false;
         const string aotComponentContainerSource = """
+#nullable enable
 internal sealed class AotComponentContainer : System.ComponentModel.IContainer
 {
+    private const string NameRequiresMetadata = "The type of components in the container cannot be statically discovered to validate the name.";
     private readonly System.Collections.Generic.List<System.ComponentModel.IComponent> _components = new();
 
     public System.ComponentModel.ComponentCollection Components => new(_components.ToArray());
-    public void Add(System.ComponentModel.IComponent component) => Add(component, null);
+    // The designer uses unnamed registration. Keep that path independent of
+    // the trimming contract on IContainer.Add(component, name) and ISite.Name.
+    public void Add(System.ComponentModel.IComponent component) => AddCore(component);
+
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(NameRequiresMetadata)]
     public void Add(System.ComponentModel.IComponent component, string? name)
     {
+        AddCore(component);
+        if (name is not null && component.Site is { } site) site.Name = name;
+    }
+
+    private void AddCore(System.ComponentModel.IComponent component)
+    {
         System.ArgumentNullException.ThrowIfNull(component);
-        if (component.Site?.Container is { } existing && !object.ReferenceEquals(existing, this))
-            throw new System.InvalidOperationException();
-        if (object.ReferenceEquals(component.Site?.Container, this))
+        if (component.Site?.Container is { } existing)
         {
-            if (name is not null) component.Site.Name = name;
-            return;
+            if (object.ReferenceEquals(existing, this)) return;
+            throw new System.InvalidOperationException();
         }
-        component.Site = new AotComponentSite(this, component, name);
+        component.Site = new AotComponentSite(this, component, null);
         _components.Add(component);
     }
-    public void Remove(System.ComponentModel.IComponent component)
+    public void Remove(System.ComponentModel.IComponent? component)
     {
         if (component is null) return;
         if (_components.Remove(component) && object.ReferenceEquals(component.Site?.Container, this))
@@ -67,15 +77,21 @@ internal sealed class AotComponentContainer : System.ComponentModel.IContainer
     {
         private readonly System.ComponentModel.IContainer _container;
         private readonly System.ComponentModel.IComponent _component;
+        private string? _name;
         internal AotComponentSite(System.ComponentModel.IContainer container, System.ComponentModel.IComponent component, string? name)
         {
             _container = container;
             _component = component;
-            Name = name;
+            _name = name;
         }
         public System.ComponentModel.IComponent Component => _component;
         public System.ComponentModel.IContainer Container => _container;
-        public string? Name { get; set; }
+        public string? Name
+        {
+            get => _name;
+            [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(NameRequiresMetadata)]
+            set => _name = value;
+        }
         public bool DesignMode => false;
         public object? GetService(System.Type serviceType)
             => serviceType == typeof(System.ComponentModel.IContainer) ? _container : null;
@@ -249,7 +265,10 @@ internal sealed class AotComponentContainer : System.ComponentModel.IContainer
                 source = source.Replace(componentContainerConstructor, "new global::AotComponentContainer()");
                 if (!aotComponentContainerAdded)
                 {
-                    source = aotComponentContainerSource + Environment.NewLine + source;
+                    // Keep using directives and file-scoped namespaces at the start of their designer files.
+                    string containerPath = Path.Combine(sourceOutput, "AotComponentContainer.g.cs");
+                    File.WriteAllText(containerPath, aotComponentContainerSource, new UTF8Encoding(false));
+                    convertedSources.Add(new Microsoft.Build.Utilities.TaskItem(containerPath));
                     aotComponentContainerAdded = true;
                 }
             }

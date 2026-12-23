@@ -20,7 +20,7 @@ public class ListViewGroupCollection : IList, IEnumerable<ListViewGroup>
             if (ReferenceEquals(old, value)) return;
             ArgumentNullException.ThrowIfNull(value);
             Validate(value);
-            old.AttachToListView(null);
+            if (_owner is not null) old.AttachToListView(null);
             _groups[index] = value;
             value.AttachToListView(_owner);
             _owner?.SynchronizeGroups();
@@ -83,7 +83,10 @@ public class ListViewGroupCollection : IList, IEnumerable<ListViewGroup>
 
     public void Clear()
     {
-        for (int index = 0; index < _groups.Count; index++) _groups[index].AttachToListView(null);
+        if (_owner is not null)
+        {
+            for (int index = 0; index < _groups.Count; index++) _groups[index].AttachToListView(null);
+        }
         _groups.Clear();
         _owner?.SynchronizeGroups();
         _owner?.SynchronizeItems();
@@ -114,7 +117,7 @@ public class ListViewGroupCollection : IList, IEnumerable<ListViewGroup>
     {
         ListViewGroup group = _groups[index];
         _groups.RemoveAt(index);
-        group.AttachToListView(null);
+        if (_owner is not null) group.AttachToListView(null);
         _owner?.SynchronizeGroups();
         _owner?.SynchronizeItems();
     }

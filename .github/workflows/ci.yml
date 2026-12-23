@@ -17,6 +17,7 @@ permissions:
 jobs:
   validate:
     runs-on: windows-latest
+    timeout-minutes: 30
     defaults:
       run:
         shell: pwsh
@@ -82,16 +83,41 @@ jobs:
             -o $output `
             /p:ContinuousIntegrationBuild=true
 
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: Lumina.Tests/TestResults/**/*.trx
+          if-no-files-found: warn
+
+  # Always collect Windows AOT evidence, even if a separate UI test fails.
+  nativeforms-aot:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Verify host and roadmap inventory
+        run: |
+          if ($PSVersionTable.PSVersion.Major -lt 7 -or -not $IsWindows) { throw 'Windows and PowerShell 7 are required.' }
+          dotnet --info
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ./tools/compatibility/Validate-Roadmap.ps1
+
       - name: Restore full demo publish graph
         run: dotnet restore NativeFormsDemo/NativeFormsDemo.csproj -r win-x64
 
       - name: Smoke publish full NativeFormsDemo
         run: |
           $output = Join-Path $PWD 'artifacts/demo/NativeFormsDemo-win-x64'
-          if (Test-Path $output) {
-            Remove-Item $output -Recurse -Force
-          }
-
           dotnet publish NativeFormsDemo/NativeFormsDemo.csproj `
             -c $env:CONFIGURATION `
             -f net10.0 `
@@ -99,7 +125,16 @@ jobs:
             --self-contained true `
             --no-restore `
             -o $output `
-            /p:ContinuousIntegrationBuild=true
+            /p:ContinuousIntegrationBuild=true `
+            /p:TrimmerSingleWarn=false `
+            '-flp:logfile=nativeforms-aot.log;verbosity=normal;encoding=UTF-8'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $exe = Join-Path $output 'NativeFormsDemo.exe'
+          if ((Test-Path (Join-Path $output 'NativeFormsDemo.dll')) -or
+              (Test-Path (Join-Path $output 'coreclr.dll'))) {
+            throw 'Unexpected managed application or CoreCLR in the AOT output.'
+          }
+          Get-FileHash -LiteralPath $exe -Algorithm SHA256 -ErrorAction Stop
 
       - name: Upload NativeFormsDemo AOT publish
         uses: actions/upload-artifact@v4
@@ -108,10 +143,10 @@ jobs:
           path: artifacts/demo/NativeFormsDemo-win-x64/**
           if-no-files-found: error
 
-      - name: Upload test results
+      - name: Upload full demo publish log
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: test-results
-          path: Lumina.Tests/TestResults/**/*.trx
+          name: NativeFormsDemo-win-x64-log
+          path: nativeforms-aot.log
           if-no-files-found: warn

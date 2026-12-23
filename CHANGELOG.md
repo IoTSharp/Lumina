@@ -9,6 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### G0 and M0 implementation — 2026-12-24
+
+- Added a bounded G0 validator for the .NET 10.0.11 reference inventory, including 1,095 types, 61,240 effective members, 9,047 interface members and the fixed 2,204-task ID set. Export is left untouched when validation fails.
+- Fixed Windows Native AOT host detection when the MSBuild `OS` property is missing. The Demo projects fill it only on a Windows host and only when it is empty, while the deployment RID remains authoritative.
+- Preserved the legacy raw `RunMessageLoop` behavior without taking ownership of existing forms, and added bounded nested-pump quit forwarding with OLE lifetime coverage. Application exit now handles dynamically registered forms in reverse order across both closing phases.
+- Fixed control handle recreation ownership by retaining the original notification receiver for children moved from another parent or the parking window. Added no-window regressions for handle, undo and notification preservation.
+- Unified public ListView item and column collection views with their host storage, and prevented standalone collection edits from detaching objects that are already owned by a ListView. Added collection ownership regressions and updated the defined ListView, ListViewItem, ColumnHeader and ListViewGroupCollection scopes.
+- Separated the generated AOT component container's unnamed registration path from the trimming-sensitive named contract. Removed the redundant Windows-only `System.Resources.Extensions` reference whose assets were only placeholders.
+- Split the hosted CI workflow so the Windows NativeFormsDemo AOT publish and detailed log are collected independently of the full test job. The local Windows x64 AOT publish and WinForms/LuminaForms resource probes passed, while visible-window, Designer round-trip and full device acceptance remain open.
+- Corrected the quick-start examples and recorded the current G0/M0 evidence in the validation and roadmap documents.
+
 ### Roadmap ordering — 2026-12-23
 
 - Reorder the remaining roadmap around the highest rework risks. Put the environment and fixed-baseline gate first, followed by M0 foundations, the real Windows exit gate, shared WinForms contracts, high-frequency controls, list/tree synchronization, real application migration, limited Linux resource/native prototypes, data binding, advanced Windows-only contracts and platform expansion.

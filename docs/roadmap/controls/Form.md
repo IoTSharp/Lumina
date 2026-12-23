@@ -15,7 +15,7 @@
 | 🟡 | P0 / Form-04 | 003～007的真实投递/context/await恢复已于018合入Control标准继承路径；019保留句柄重建前已排队回调，直接DestroyHandle/外部销毁不等于Close、不退出消息循环。完整关闭/重建/退出与多UI/模态竞态仍缺。 |
 | 🟡 | P1 / Form-05 | 018已校准空Text、300×300默认Size、TabStop=true和初始Visible=false，并消费共享客户区。StartPosition、完整ClientSize/AutoScaleMode等默认与派生元数据仍待对照，父任务不关闭。 |
 | 🟡 | P1 / Form-06 | 019完成06a与Control标准句柄路径的必要衔接；BindingContextChanged/Activated、完整Visible/WindowState/Handle联动、所有显示入口及标准事件委托仍待对齐。历史Created事件隐藏Control.Created是已知表面差异，不计为标准属性兼容。 |
-| 🟡 | P1 / Form-07 | 已有Close/WM_CLOSE及验证取消，新增标准FormClosed参数/委托、CloseReason 0～6、Application.Exit预检和普通关闭不再全局PostQuit。历史LostFocus及WM_QUIT严格差分未重验；owner/MDI/关机与极端异常/重入事务仍待。旧CloseReason整数及已编译常量需复核。 |
+| 🟡 | P1 / Form-07 | 已有Close/WM_CLOSE及验证取消，新增标准FormClosed参数/委托、CloseReason 0～6、Application.Exit预检和普通关闭不再全局PostQuit。退出预检和关闭会纳入回调中新登记的窗体，旧 RunMessageLoop 不接管调用方已有窗体。历史LostFocus及WM_QUIT严格差分未重验；owner/MDI/关机与极端异常/重入事务仍待。旧CloseReason整数及已编译常量需复核。 |
 | 🟡 | P1 / Form-08 | 已继承Focused，原Activate/BringToFront调用SetForegroundWindow；原全待办遗漏这些局部实现，028按实际代码纠正并完成08a。Owner/OwnedForms/AddOwnedForm/RemoveOwnedForm、TopLevel/TopMost/ShowInTaskbar/ShowIcon、ActiveForm、Activated/Deactivate、完整激活/Z序/MDI及关闭owner焦点恢复仍缺。 |
 | ⬜ | P1 / Form-09 | 实现 FormBorderStyle、ControlBox/MinimizeBox/MaximizeBox/HelpButton、SizeGripStyle、StartPosition/Location/RestoreBounds/DesktopBounds 与屏幕工作区；重建句柄不丢状态。 |
 | 🟡 | P1 / Form-10 | 020事务10a、021默认布局10b完成；真实父级Dock替代历史条带专用定位。完整Form AutoSize/AutoSizeMode、客户区/MinMax、AutoScroll、全部嵌套测量/DPI/RTL与Designer仍缺。 |

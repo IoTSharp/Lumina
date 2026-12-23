@@ -1,12 +1,19 @@
 # 验证状态与未关闭门槛
 
-更新：2026-11-11。当前 M0 实现从 `313fa0fb685c2579919e2e3d7256ae2f3b3b7021` 继续；只运行必要编译、少量轻量回归及文档检查，Windows 真机/设计器/完整 AOT 交互集中后置。069 及此前的原始结果保留，不由本轮局部检查覆盖。
+更新：2026-12-24。G0 环境与固定基线、M0 公共基础和项目收敛已继续实现；只运行必要编译、定向回归和资源/AOT 探针，Windows 真机、设计器往返、完整交互和 hosted CI 仍单列。069 及此前的原始结果保留，不由本轮局部检查覆盖。
 
 本页是当前验证摘要；[001～069 完整验证档案](batches/validation-through-069.md)保留原始首失败、纠正、诊断、历史 AOT/窗口证据及资源限制。逐批事实见[批次索引](batches/README.md)，任务实施状态见[任务索引](README.md)。历史 PASS 只覆盖当时提交和明确场景。
 
 ## 最近实际结果
 
-M0 本轮的编译、回归与任务校验回执保存在 `artifacts/m0-20261111`；资源构建期转换的独立回执在 `artifacts/m0-resource-conversion/receipt.json`。Git 提交/推送及远端回读以最终交付回执为准。
+G0/M0 本轮的编译、回归、资源和发布回执保存在 `artifacts/g0-m0-20261223-4dac`。Git 提交/推送及远端回读以最终交付回执为准。
+
+- G0 固定基线校验 PASS：PowerShell 7、.NET 10.0.11 参考包、1,095 个类型、61,240 条成员、9,047 条接口成员和 2,204 个任务 ID 指纹均匹配；校验脚本发现异常时不会覆写索引或 tasks.csv。
+- G0 Windows AOT 宿主识别 PASS：本机 win-x64 发布首次因 SDK 宿主 OS 属性为空而误报跨系统，两个 Demo 项目仅在 Windows 宿主且属性为空时补 Windows_NT，部署 RID 仍独立决定目标系统。修复后 NativeFormsDemo 原生发布通过。
+- M0 Release 集成编译 PASS：完整 Lumina.slnx 双目标，0 错误、1,323 警告；本轮最终构建回执为 solution1.json 和 release.json。警告未通过全局抑制隐藏。
+- M0 定向回归 PASS：新增退出、集合归属和句柄重建测试 8/8；Application/OLE、键盘队列、生命周期、同步上下文、集合和句柄相关回归 47/47；历史 CI 的两个失败场景本机已复验通过。完整全量测试仍未重跑。
+- M0 资源探针 PASS：WinForms、Lumina.Forms 以及 Windows x64 Native AOT 三个无窗口探针均通过真实 Demo 位图解码、文化回退、重复查找身份、释放后重载和像素摘要校验。NativeFormsDemo 和 Lumina.NotepadDemo 的 Windows x64 Native AOT 发布均通过，NativeFormsDemo 最终产物为 NativeFormsDemo.exe，SHA256 e600b72b03056a50ea3aec7669ec95f763e90d41400ac9d64598e294ac0deb9e。探针不证明可见窗口交互或 Designer 往返。
+- M0 CI 收敛：.github/workflows/ci.yml 将完整 NativeFormsDemo AOT 发布拆为独立 Windows job，并保留测试结果与详细 AOT 日志上传。远端基点 26e591c 的历史 CI 仍是 6,622/6,624，两个失败分别是键盘焦点时序和旧内层泵行为，本轮已保留测试并修复实现。
 
 - 接续实现集成 Release 编译 PASS：完整 `Lumina.slnx` 双目标，0 错误、1332 警告，22.58 秒；警告未通过全局抑制隐藏。旧 1040 警告结果仍保留为接续前基点。
 - 接续新增无窗口回归 PASS：MaskedTextBox、ListView/ImageList/Group、ThreadExceptionDialog 共 12/12；既有 `ListViewItemImageTests` 363/363。真实窗口、Designer、设备和完整交互仍 NOT_RUN。

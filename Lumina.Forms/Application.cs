@@ -396,6 +396,7 @@ public static partial class Application
     }
 
     /// <summary>Closes open forms unless a handler cancels application exit.</summary>
+    [EditorBrowsable(EditorBrowsableState.Advanced)]
     public static void Exit(CancelEventArgs? e)
     {
         lock (s_syncRoot)
@@ -410,27 +411,16 @@ public static partial class Application
 
         try
         {
-            if (!PrepareApplicationExit(e, out Form[] openForms)) { return; }
+            if (!RaiseApplicationExitEvents(query: true, e)) { return; }
 
-            if (e is not null) { e.Cancel = false; }
-            foreach (Form form in openForms)
-            {
-                if (!form.IsDisposed)
-                {
-                    if (form.InvokeRequired)
-                    {
-                        form.Invoke(new Action(form.CompleteApplicationExit));
-                    }
-                    else
-                    {
-                        form.CompleteApplicationExit();
-                    }
-                }
-            }
+            // After all queries succeed, a FormClosed handler can still open
+            // a window. WinForms closes it without restarting cancellation.
+            RaiseApplicationExitEvents(query: false, null);
 
             ThreadLoopContext[] loops;
             lock (s_syncRoot) { loops = [.. s_threadLoops.Values]; }
             foreach (ThreadLoopContext loop in loops) { loop.Context.ExitThread(); }
+            if (e is not null) { e.Cancel = false; }
         }
         finally
         {
@@ -441,58 +431,67 @@ public static partial class Application
     private static bool OnFormThread(Form form, Func<bool> callback)
         => form.InvokeRequired ? (bool)form.Invoke(callback)! : callback();
 
-    private static bool PrepareApplicationExit(CancelEventArgs? e, out Form[] openForms)
+    private static bool RaiseApplicationExitEvents(bool query, CancelEventArgs? e)
     {
         const int maximumPasses = 128;
         const int maximumForms = 4096;
         TimeSpan timeout = TimeSpan.FromSeconds(30);
         long started = Stopwatch.GetTimestamp();
-        HashSet<Form> prepared = [];
-        openForms = [];
+        HashSet<Form> processed = [];
+        string phase = query ? "FormClosing" : "FormClosed";
 
         for (int pass = 0; pass < maximumPasses; pass++)
         {
             int version;
-            Form[] snapshot;
+            int count;
             lock (s_syncRoot)
             {
                 version = s_openFormsCollection.AddVersion;
-                snapshot = [.. s_openForms];
+                count = s_openForms.Count;
             }
 
-            // Match the reference's reverse registration order. User handlers
-            // may open or close forms, so do not hold the collection lock while
-            // they run, including when dispatching to another UI thread.
-            for (int index = snapshot.Length - 1; index >= 0; index--)
+            // Both phases run newest first. Revisit the tail immediately on
+            // additions, and clamp to the current count on removals. Never
+            // hold the collection lock across an event or a cross-thread call.
+            for (int remaining = count; remaining >= 0; remaining--)
             {
-                Form form = snapshot[index];
-                if (form.IsDisposed || !prepared.Add(form)) { continue; }
-                if (prepared.Count > maximumForms || Stopwatch.GetElapsedTime(started) >= timeout)
+                Form form;
+                lock (s_syncRoot)
                 {
-                    if (e is not null) { e.Cancel = true; }
-                    throw new InvalidOperationException("Application exit could not finish its form-closing queries within the bounded form/time limit.");
+                    if (version != s_openFormsCollection.AddVersion) { break; }
+                    remaining = Math.Min(remaining, s_openForms.Count);
+                    if (remaining == 0) { return true; }
+                    form = s_openForms[remaining - 1];
                 }
 
-                if (!OnFormThread(form, form.PrepareApplicationExit))
+                if (form.IsDisposed || !processed.Add(form)) { continue; }
+                if (processed.Count > maximumForms || Stopwatch.GetElapsedTime(started) >= timeout)
                 {
                     if (e is not null) { e.Cancel = true; }
-                    return false;
+                    throw new InvalidOperationException($"Application exit exceeded its {phase} form/time limit.");
                 }
+
+                if (query)
+                {
+                    if (!OnFormThread(form, form.PrepareApplicationExit))
+                    {
+                        if (e is not null) { e.Cancel = true; }
+                        return false;
+                    }
+                }
+                else if (form.InvokeRequired)
+                {
+                    form.Invoke(new Action(form.CompleteApplicationExit));
+                }
+                else
+                {
+                    form.CompleteApplicationExit();
+                }
+
                 if (Stopwatch.GetElapsedTime(started) >= timeout)
                 {
                     if (e is not null) { e.Cancel = true; }
-                    throw new InvalidOperationException("Application exit exceeded its form-closing query time limit.");
-                }
-            }
-
-            lock (s_syncRoot)
-            {
-                if (version == s_openFormsCollection.AddVersion)
-                {
-                    // No new registration occurred during this pass. Every
-                    // remaining form has agreed before any framework close.
-                    openForms = [.. s_openForms];
-                    return true;
+                    throw new InvalidOperationException($"Application exit exceeded its {phase} time limit.");
                 }
             }
 
@@ -500,7 +499,7 @@ public static partial class Application
         }
 
         if (e is not null) { e.Cancel = true; }
-        throw new InvalidOperationException("Application exit did not reach a stable form collection within the bounded query passes/time limit.");
+        throw new InvalidOperationException($"Application exit did not reach a stable form collection within the {phase} pass/time limit.");
     }
 
     /// <summary>
@@ -523,17 +522,29 @@ public static partial class Application
     }
 
     /// <summary>
-    /// Runs the shared Win32 message loop for the current thread.
+    /// Pumps Win32 messages without taking ownership of the caller's windows.
+    /// A nested pump shares the active thread context and forwards WM_QUIT to its caller.
     /// </summary>
     /// <returns>The exit code returned by the Win32 message loop.</returns>
     public static int RunMessageLoop()
-        => RunMessageLoopCore(new ApplicationContext());
+    {
+        if (t_messageLoopDepth == 0)
+        {
+            return RunMessageLoopCore(new ApplicationContext(), ownsForms: false);
+        }
 
-    private static int RunMessageLoopCore(ApplicationContext context)
+        // A nested raw pump must never register
+        // another context or release OLE/activation while the owner is active.
+        t_messageLoopDepth++;
+        try { return PumpMessages(); }
+        finally { t_messageLoopDepth--; }
+    }
+
+    private static int RunMessageLoopCore(ApplicationContext context, bool ownsForms = true)
     {
         if (t_messageLoopDepth != 0)
         {
-            throw new InvalidOperationException("A LuminaForms message loop cannot be nested on the same thread.");
+            throw new InvalidOperationException("A second main message loop cannot be started on the same thread.");
         }
 
         t_applicationContext = context;
@@ -553,42 +564,7 @@ public static partial class Application
             WindowsFormsSynchronizationContext.InstallIfNeeded();
             EnsureVisualStylesInitialized();
             context.MainForm?.Show();
-            int exitCode = 0;
-            for (int result = 1; result > 0;)
-            {
-                if (t_pendingQuitExitCode is int pendingExitCode)
-                {
-                    exitCode = pendingExitCode;
-                    break;
-                }
-                if (!t_exitRequested && !Win32.PeekMessage(out _, 0, 0, 0, 0))
-                {
-                    RaiseIdle(EventArgs.Empty);
-                }
-
-                if (t_pendingQuitExitCode is int idleExitCode)
-                {
-                    exitCode = idleExitCode;
-                    break;
-                }
-
-                result = Win32.GetMessage(out Win32.MSG message, 0, 0, 0);
-                if (result == -1)
-                {
-                    throw new Win32Exception(Marshal.GetLastWin32Error());
-                }
-                if (result > 0)
-                {
-                    DispatchMessage(ref message);
-                }
-                else
-                {
-                    loop.MarkQuitReceived();
-                    exitCode = unchecked((int)message.wParam);
-                }
-            }
-
-            return exitCode;
+            return PumpMessages();
         }
         finally
         {
@@ -609,12 +585,15 @@ public static partial class Application
                 }
 
                 Cleanup(context.Dispose);
-                foreach (Form form in GetOpenFormsSnapshot())
+                if (ownsForms)
                 {
-                    if (form.NativeHandle != 0
-                        && Win32.GetWindowThreadProcessId(form.NativeHandle, out _) == loop.ThreadId)
+                    foreach (Form form in GetOpenFormsSnapshot())
                     {
-                        Cleanup(form.Dispose);
+                        if (form.NativeHandle != 0
+                            && Win32.GetWindowThreadProcessId(form.NativeHandle, out _) == loop.ThreadId)
+                        {
+                            Cleanup(form.Dispose);
+                        }
                     }
                 }
 
@@ -638,6 +617,34 @@ public static partial class Application
                 }
             }
         }
+    }
+
+    private static int PumpMessages()
+    {
+        // The native queue blocks until input or WM_QUIT. Any nested pump may
+        // consume that quit first, including one entered by an Idle handler.
+        while (!t_pendingQuitExitCode.HasValue)
+        {
+            if (!t_exitRequested && !Win32.PeekMessage(out _, 0, 0, 0, 0))
+            {
+                RaiseIdle(EventArgs.Empty);
+            }
+
+            if (t_pendingQuitExitCode.HasValue) { break; }
+            int result = Win32.GetMessage(out Win32.MSG message, 0, 0, 0);
+            if (result == -1) { throw new Win32Exception(Marshal.GetLastWin32Error()); }
+            if (result == 0)
+            {
+                t_threadLoop?.MarkQuitReceived();
+                t_exitRequested = true;
+                t_pendingQuitExitCode = unchecked((int)message.wParam);
+                break;
+            }
+
+            DispatchMessage(ref message);
+        }
+
+        return t_pendingQuitExitCode.Value;
     }
 
     private static void DispatchMessage(ref Win32.MSG nativeMessage)
