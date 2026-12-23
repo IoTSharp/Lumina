@@ -7,7 +7,7 @@ layout: default
 
 # LuminaForms Documentation / 文档导航
 
-LuminaForms is the .NET 10 WinForms replacement track. Windows uses native controls and official System.Drawing.Common; Linux/macOS remain subject to separate implementation and runtime gates. Continuous implementation stopped after batch 069; the current work is documentation cleanup.
+LuminaForms is the .NET 10 WinForms replacement track. Windows uses native controls and official System.Drawing.Common; Linux/macOS remain subject to separate implementation and runtime gates. M0 implementation has resumed under the current handoff. The roadmap now prioritizes environment, Windows foundation and real migration gates before limited Linux/macOS prototypes. Documentation cleanup and historical validation records remain separate from implementation status.
 
 ## Read by purpose / 按用途阅读
 

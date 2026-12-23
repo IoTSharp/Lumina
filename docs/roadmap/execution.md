@@ -1,8 +1,29 @@
 # 剩余工作依赖与验收顺序
 
-更新：2026-11-11，用户已授权恢复 M0 实现。本页说明当前 M0 依赖、后续顺序和验收边界；M1 及后续仍以[HANDOFF](../../HANDOFF.md)授权为准。
+更新：2026-12-23，用户已授权恢复 M0 实现。本页按风险优先顺序安排环境、基础、Windows 出口、真实应用和平台原型；M1 及后续仍以[HANDOFF](../../HANDOFF.md)授权为准。
 
 状态只在[控件与公共任务页](README.md)维护；本页不重复完成子项或每批测试总述。已完成范围在各任务页直接标记，变更统一见根目录 [CHANGELOG](../../CHANGELOG.md)，详细证据见[批次历史](batches/README.md)；失败和未运行门槛见[验证](validation.md)。
+
+本页的 `G0`、`G1`、`G2` 只是风险和验收闸门标签，不新增任务 ID，不改变任务状态，也不为 M1 及后续范围授予编码授权。`docs/roadmap/README.md` 中的阶段标签用于任务归属，不能单独决定全局先后。跨阶段拆分的对象可以在其真实阻塞依赖满足后提前处理，但必须保留进入条件、退出证据和未完成边界。
+
+## 排雷顺序
+
+路线图先处理会造成大面积返工的风险，再扩展控件数量。当前顺序如下：
+
+1. `G0` 环境、固定基线和项目收敛，优先处理 `REP-001/003/004`、真实 Windows AOT 主机/CI 和历史失败可追踪性。
+2. `M0` 线程、退出、窗口所有权、Application、列表同步、资源构建和 AOT 警告闭环。
+3. `G1` Windows 出口闸门，完成真实窗口、Designer/resx、资源、中文、DPI、IME、输入、释放和 Native AOT 交互。
+4. `M1` Control、Form、ApplicationContext、容器、布局、焦点、验证、输入和缩放等共享契约。
+5. `M2a` 高频输入、编辑、选择、菜单、工具条和对话框。
+6. `M2b` ListView、TreeView、ImageList、分组、列/项、集合和原生同步。
+7. `G2` 监控、工业/设备、数据密集型三个真实应用迁移样本，记录改动量和实际阻塞点。该闸门不关闭任务 ID。
+8. `XPL-001～003` 资源身份、传递依赖和 Linux 实际资源运行，先验证 Drawing 闭环。
+9. `XPL-010～014` GTK4 有限原生原型、线程/输入/DPI/辅助技术、Linux AOT 和分发，macOS AppKit 独立记录。
+10. `M3` Binding、校验、DataGridView 和业务组件，优先处理 G2 样本已证明的阻塞点。
+11. `M4` 高级绘制、打印、OLE/拖放、MDI、浏览器和历史契约。
+12. `M5` 按真实应用证据扩展 Linux/macOS，不按控件数量或平台数量自动扩面。
+
+这个顺序把 XPL 原型从 M4 之后前移。OLE、打印、浏览器和历史契约不能阻塞 Linux 资源与 GTK4 可行性判断，也不能取代 Windows 出口闸门。
 
 ## 当前最接近的剩余依赖
 
@@ -22,14 +43,18 @@
 
 | 顺序 | 阶段 | 剩余交付 | 进入/退出条件 |
 | --- | --- | --- | --- |
+| 0 | G0 | 环境、固定基线、项目收敛和历史结果回读 | `REP-001/003/004` 现状可复核；真实 Windows AOT 主机/CI 有执行路径；保留 064 FAIL、065 超时、UNKNOWN 和 NOT_RUN |
 | 1 | M0 | 线程/生命周期阻塞，列表所属/原生同步，主窗/资源/AOT 与告警 | [FND-001～006](foundations.md)、[REP-001/003/004](project-consolidation.md)按实际依赖闭环；记录历史差异和测试失败 |
-| 2 | M1 | Control/容器/Form、ApplicationContext、布局/焦点/验证/输入/DPI | 基础与各派生类分别核查，不由继承自动获得完成状态 |
-| 3 | M2a/M2b | 高频简单控件及已知薄弱的编辑/树/列表/日期/提示控件 | 原生状态与托管对象一致，程序与用户事件、重建/释放均有范围证据 |
-| 4 | M2c | 列表/容器/菜单/工具条、公共对话框、NotifyIcon/TaskDialog | 嵌套布局、集合/Owner、取消/快捷键、页面导航和关闭语义 |
-| 5 | M3 | Binding/BindingSource/BindingContext → 校验/错误 → DataGridView 行列/样式/编辑 → BindingNavigator；常用缺项 | 真实对象列表编辑、排序/虚拟模式、Clone/共享行/提交和 AOT 迁移 |
-| 6 | M4 | PropertyGrid、Printing、派生绘制/UIA、OLE/拖放、WebBrowser/MDI、历史契约 | 历史项先匹配固定 .NET 10 异常契约；恢复旧版 UI 属可选扩展，不稀释活跃控件分母 |
-| 7 | XPL | 资源/依赖身份 → Linux 有限原生原型；macOS 独立原型 | 按[项目需求](../../PROJECT_REQUIREMENTS.md)与[XPL 闸门](platforms.md)；不必先完成全部历史 Windows 控件或重写全部 Drawing |
-| 8 | M5 | 按相同业务依赖扩展 Linux/macOS | 各平台实际 Native AOT 运行、原生资源消费、释放与逐控件兼容验收 |
+| 2 | G1 | Windows 真实窗口、Designer/resx、资源、输入、DPI/IME、释放和 Native AOT 交互 | 真实 Windows 主机完成发布、启动、操作、资源消费和关闭；警告逐项解释；不以编译或局部回归代替 |
+| 3 | M1 | Control/容器/Form、ApplicationContext、布局/焦点/验证/输入/DPI | 基础与各派生类分别核查，不由继承自动获得完成状态 |
+| 4 | M2a | 高频输入、编辑、选择、菜单、工具条、公共对话框和 NotifyIcon/TaskDialog | 原生状态与托管对象一致，程序与用户事件、重建/释放均有范围证据 |
+| 5 | M2b | ListView/TreeView、列表/树集合、ImageList、分组、列/项和原生同步 | 嵌套布局、集合/Owner、取消/快捷键、选择、图像、失败回滚和关闭语义有证据 |
+| 6 | G2 | 监控、工业/设备、数据密集型三个真实应用迁移样本 | 记录源码/Designer/resx 改动、第三方依赖、AOT、输入、DPI、启动、内存和阻塞点；不关闭任务 ID |
+| 7 | XPL-001～003 | 资源/依赖身份和 Linux 实际资源运行 | 保留官方 Primitives 身份；目标 Linux 真实消费 Font/Bitmap/Icon/ImageList，完成中文、缩放和释放证据 |
+| 8 | XPL-010～014 | Linux GTK4 有限原生原型、线程/输入/DPI/辅助技术、Native AOT 和分发；macOS AppKit 独立原型 | 按[项目需求](../../PROJECT_REQUIREMENTS.md)与[XPL 闸门](platforms.md)；不必先完成全部历史 Windows 控件或重写全部 Drawing |
+| 9 | M3 | Binding/BindingSource/BindingContext → 校验/错误 → DataGridView 行列/样式/编辑 → BindingNavigator；常用缺项 | 真实对象列表编辑、排序/虚拟模式、Clone/共享行/提交和 AOT 迁移；优先级由 G2 样本调整 |
+| 10 | M4 | PropertyGrid、Printing、派生绘制/UIA、OLE/拖放、WebBrowser/MDI、历史契约 | 历史项先匹配固定 .NET 10 异常契约；恢复旧版 UI 属可选扩展，不稀释活跃控件分母 |
+| 11 | M5 | 按相同业务依赖扩展 Linux/macOS | 各平台实际 Native AOT 运行、原生资源消费、释放与逐控件兼容验收 |
 
 P0 是当前阶段的前置阻塞，P1 是共同基础和高频场景，P2 是业务/高级能力，P3 是低频/历史补齐。同一阶段先解决共享依赖，再按控件内优先级执行；M4 页内的 P0 不越过 M0。任务数量与固定 API 分母分别统计。
 

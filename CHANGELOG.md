@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Roadmap ordering — 2026-12-23
+
+- Reorder the remaining roadmap around the highest rework risks. Put the environment and fixed-baseline gate first, followed by M0 foundations, the real Windows exit gate, shared WinForms contracts, high-frequency controls, list/tree synchronization, real application migration, limited Linux resource/native prototypes, data binding, advanced Windows-only contracts and platform expansion.
+- Move XPL-001 through XPL-014 ahead of M4 so Linux resource identity and GTK4 feasibility are checked before low-frequency OLE, printing, browser and historical-contract work can delay the platform decision.
+- Add G0, G1 and G2 as roadmap-only gate labels. They do not create task IDs, change task status, authorize M1 or later implementation, or regenerate the task ledger.
+- Clarify that task-page phase labels describe task ownership. Global execution order follows blocking dependencies and real sample evidence, with entry and exit evidence required when work crosses phase boundaries.
+- Correct the documentation navigation so it no longer describes the current M0 continuation as documentation-only work.
+
 ### M0 implementation — 2026-11-11
 
 - Add standard ApplicationContext and FormCollection/OpenForms, the three void Run overloads, per-thread loop ownership, cancellable application exit, thread/application exit notifications and message filters. Closing an ordinary form outside Run no longer posts a global WM_QUIT.
