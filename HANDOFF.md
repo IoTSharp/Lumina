@@ -13,7 +13,7 @@
 | 基点 | 当前状态 |
 | --- | --- |
 | 实施起点 | `313fa0fb685c2579919e2e3d7256ae2f3b3b7021`，main，开始时工作区干净 |
-| 最新实现（待本轮提交） | `26e591ce51a8ee9fc31239fccc77bf10970a0d8a` 是本轮开始基点；G0/M0 变更待提交并回读 HEAD、origin/main 和实际远端 |
+| 最新实现（本轮待推送） | `d9b9451`，G0/M0 实现提交；推送后独立核对 HEAD、origin/main 和实际远端 |
 | 本次交接 | 本轮先完成 G0 基线、AOT 宿主识别、CI 收敛与 M0 定向实现，再提交、推送和独立核验 SHA |
 | 工作区 | `D:\GitHub\Lumina` |
 | 交付 | 按既有约定提交、推送并核对 HEAD / origin/main / 实际远端；最终 SHA 和回读写入本文件与 `docs/roadmap/validation.md` |
