@@ -13,8 +13,8 @@
 | 基点 | 当前状态 |
 | --- | --- |
 | 实施起点 | `313fa0fb685c2579919e2e3d7256ae2f3b3b7021`，main，开始时工作区干净 |
-| 最新实现（已推送） | `dd09cf555c03ced014674d988a3540bcacc800bb`，继续 M0 掩码文本、ApplicationContext 和 ListView 有限范围；HEAD、origin/main 和实际远端 main 一致 |
-| 本次交接 | 本轮先完成 G0 基线、AOT 宿主识别、CI 收敛与 M0 定向实现，再提交、推送和独立核验 SHA |
+| 最新实现（已推送） | `e1775e0`，完成 M0 Application 宿主、ListView 选择/集合、MaskedTextBox 输入/验证限定范围和路线图方法收口；该提交已推送到 origin/main |
+| 本次交接 | 本批已完成、提交并推送；后续继续按 M0 剩余依赖逐个任务推进，再进入 G1 Windows 出口闸门 |
 | 工作区 | `D:\GitHub\Lumina` |
 | 交付 | 按既有约定提交、推送并核对 HEAD / origin/main / 实际远端；最终 SHA 和回读写入本文件与 `docs/roadmap/validation.md` |
 
@@ -48,6 +48,7 @@
 - PASS：本轮修复后 NativeFormsDemo 原生 AOT 产物生成且展开日志无 IL2026/IL2046/IL3050 警告；可见启动、输入、模态、关闭、Designer 往返与现场验收仍待。
 - PASS：`dd09cf555c03ced014674d988a3540bcacc800bb` 已推送并由 `git ls-remote` 回读一致；本轮完整 `Lumina.slnx` Release 集成编译 0 错误，定向 M0 回归 19/19。该编译使用 `WarningLevel=0` 仅限制输出，既有警告基线仍按验证页保留。
 - PASS：本批完整 `Lumina.slnx` Release 集成编译 0 错误、0 警告（使用 `WarningLevel=0` 控制输出）；ApplicationContext 宿主回归 26/26、ListView 新增 4/4、既有 ListView/ImageList 371/371 和合并 M0 定向回归 416/416 通过。真实窗口、Designer、Native AOT 运行、全量测试和 Linux/macOS 仍 NOT_RUN。
+- PASS：`e1775e0` 已推送，推送回执为 `8e22d7a..e1775e0 main -> main`；后续交接文档收尾提交需再次核对 HEAD、origin/main 和实际远端 main。
 
 M0 尚不能整体标为完成。剩余真实代码包括 MaskedTextBox 完整成员/IME/Designer、完整列表集合 API/ImageList/分组/样式、外部宿主 COM/OLE、通用 ApplyResources、VirtualMode/OwnerDraw，以及真实窗口、Designer、完整交互和 Linux/macOS 验收。各范围继续使用原任务 ID，完成基础类不关闭完整控件或父项。真机验收依用户要求集中后置，不由本轮编译、AOT 发布或定向回归推导 98%。
 
