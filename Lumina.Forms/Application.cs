@@ -372,7 +372,7 @@ public static partial class Application
 
         // Without an application-owned loop there is no thread pump to quit.
         // In particular, do not leave a stale WM_QUIT for a later Run call.
-        if (t_hostedThreadServices)
+        if (t_hostedThreadServices || t_messageLoopCallback is not null)
         {
             ReleaseHostedThreadServices();
         }
@@ -561,6 +561,7 @@ public static partial class Application
             // request an exit through the registered context.
             _ = Win32.PeekMessage(out _, 0, 0, 0, 0);
             lock (s_syncRoot) { s_threadLoops.Add(loop.ThreadId, loop); }
+            loop.Register();
             WindowsFormsSynchronizationContext.InstallIfNeeded();
             EnsureVisualStylesInitialized();
             context.MainForm?.Show();
@@ -569,6 +570,7 @@ public static partial class Application
         finally
         {
             context.ThreadExit -= exitHandler;
+            loop.MarkStopped();
             bool lastThread;
             lock (s_syncRoot)
             {
@@ -1035,8 +1037,29 @@ public static partial class Application
     {
         private readonly Lock _gate = new();
         private bool _exitRequested;
+        private bool _registered;
+        private bool _stopped;
         internal uint ThreadId { get; } = threadId;
         internal ApplicationContext Context { get; } = context;
+
+        internal void Register()
+        {
+            lock (_gate)
+            {
+                if (_stopped) { return; }
+                _registered = true;
+                if (_exitRequested) { PostExitMessage(); }
+            }
+        }
+
+        internal void MarkStopped()
+        {
+            lock (_gate)
+            {
+                _stopped = true;
+                _registered = false;
+            }
+        }
 
         internal void MarkQuitReceived()
         {
@@ -1047,23 +1070,23 @@ public static partial class Application
         {
             lock (_gate)
             {
-                if (_exitRequested) { return; }
-                if (ThreadId == Win32.GetCurrentThreadId())
-                {
-                    if (t_exitRequested || t_pendingQuitExitCode.HasValue)
-                    {
-                        _exitRequested = true;
-                        return;
-                    }
-                    t_exitRequested = true;
-                    Win32.PostQuitMessage(0);
-                }
-                else if (!Win32.PostThreadMessageW(ThreadId, 0x0012 /* WM_QUIT */, 0, 0))
-                {
-                    throw new Win32Exception(Marshal.GetLastWin32Error());
-                }
-
+                if (_stopped || _exitRequested) { return; }
                 _exitRequested = true;
+                if (_registered) { PostExitMessage(); }
+            }
+        }
+
+        private void PostExitMessage()
+        {
+            if (ThreadId == Win32.GetCurrentThreadId())
+            {
+                if (t_exitRequested || t_pendingQuitExitCode.HasValue) { return; }
+                t_exitRequested = true;
+                Win32.PostQuitMessage(0);
+            }
+            else if (!Win32.PostThreadMessageW(ThreadId, 0x0012 /* WM_QUIT */, 0, 0))
+            {
+                throw new Win32Exception(Marshal.GetLastWin32Error());
             }
         }
     }

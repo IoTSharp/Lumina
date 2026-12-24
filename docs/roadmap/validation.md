@@ -6,6 +6,13 @@
 
 ## 最近实际结果
 
+### 2026-12-24 M0 接续实现
+
+- PASS：完整 `Lumina.slnx` Release 集成编译，0 错误、0 警告；本次命令使用 `WarningLevel=0` 控制输出，不代表历史警告基线已经清零。
+- PASS：合并 M0 定向回归 416/416，包含 ApplicationContext 宿主生命周期 26/26、ListView 新增选择/所属回归 4/4、既有 ListView/ImageList 回归 371/371 和 MaskedTextBox 相关回归。
+- PASS：Cordonix 记录本批构建、测试和 Git 检查进程均已清理。`ListViewItem.cs` 保留原有 UTF-8 CRLF，`git -c core.whitespace=cr-at-eol diff --check` 通过。仓库默认 whitespace 检查对新增 CRLF 行尾会报告误报，该结果已单独保留。
+- NOT_RUN：全量测试、真实窗口、物理输入、Designer 往返、Native AOT 发布后运行、Linux GTK4、macOS AppKit 和三平台资源/控件验收仍未执行。
+
 G0/M0 本轮的编译、回归、资源和发布回执保存在 `artifacts/g0-m0-20261223-4dac`。Git 提交/推送及远端回读以最终交付回执为准。
 
 - G0 固定基线校验 PASS：PowerShell 7、.NET 10.0.11 参考包、1,095 个类型、61,240 条成员、9,047 条接口成员和 2,204 个任务 ID 指纹均匹配；校验脚本发现异常时不会覆写索引或 tasks.csv。

@@ -12,6 +12,7 @@
 - 🟡 `MaskedTextBox-002～008`：已接入真实 `MaskedTextProvider` 的空掩码、替换/插入/删除、选区、提示符/密码显示、拒绝策略、剪贴板消息和 AOT 安全的已知类型验证；完整官方成员、IME/Designer/平台行为仍未关闭。
 - 2026-12-24 M0 轻量回归：补充默认值、`MaskCompleted`/`MaskFull`、提示符/密码显示、`AllowPromptAsInput` 拒绝和 `TextChanged` 边界。`MaskedTextBox-003`、`MaskedTextBox-004` 的确定范围代码已接入，真实焦点/失焦、剪贴板和窗口行为仍按父项后置验收。
 - PASS：5 项无窗口模型回归；`net10.0`/`net10.0-windows` 定向编译通过；当前集成 Release 编译 0 错误。真实窗口、Designer、完整 AOT 运行和跨平台验收为 NOT_RUN。
+- 2026-12-24 M0 接续补充输入通知边界、InsertKeyMode 的有效模式切换、可派生拒绝事件参数、拒绝/`TextChanged`/`MaskChanged` 重入保护和已知类型 `Enum.TryParse` AOT 路径。合并定向回归包含新增 7 项并通过；真实输入、IME、剪贴板、Designer、AOT 运行和平台行为仍未验收。
 
 ## 按依赖排序的任务
 
@@ -24,9 +25,9 @@
 | MaskedTextBox-003 | P1 | ✅ | 已实现并通过无窗口模型回归：Text、TextLength、SelectedText、MaskCompleted、MaskFull、TextMaskFormat、CutCopyMaskFormat 以及提示符/文字显示规则。真实窗口剪贴板和平台验收仍按父项后置。 |
 | MaskedTextBox-004 | P1 | ✅ | 已实现并通过无窗口模型回归：PromptChar、PasswordChar、UseSystemPasswordChar、AllowPromptAsInput、HidePromptOnLeave 的默认值、参数校验、拒绝路径和显示刷新。真实焦点/失焦及原生输入行为仍按父项后置。 |
 | MaskedTextBox-005 | P1 | ⬜ | AsciiOnly、SkipLiterals、ResetOnPrompt、ResetOnSpace、RejectInputOnFirstFailure；插入/删除/覆盖、跳过字面量、部分失败粘贴与替换选区的确切结果。 |
-| MaskedTextBox-006 | P1 | ⬜ | InsertKeyMode、IsOverwriteMode、IsOverwriteModeChanged，Insert键和代码赋值联动；光标/选区在非法输入后位置与基线一致。 |
-| MaskedTextBox-007 | P1 | ⬜ | MaskChanged、MaskInputRejected、TextChanged：参数 Position/RejectionHint、BeepOnError、多个拒绝字符的事件次数和顺序分别记录。 |
-| MaskedTextBox-008 | P1 | ⬜ | ValidatingType、ValidateText、TypeValidationCompleted、取消失焦验证与格式失败；AOT 下已知类型转换不依赖未保留反射，不能把类型验证默认移除。 |
+| MaskedTextBox-006 | P1 | 🟡 | 已补 `InsertKeyMode`、`IsOverwriteMode` 和 `IsOverwriteModeChanged` 的确定范围通知及 Insert 键处理，非法输入后的光标/选区和代码赋值完整联动仍待。 |
+| MaskedTextBox-007 | P1 | 🟡 | 已补 `MaskInputRejected`/`TextChanged`/`MaskChanged` 的部分参数、事件顺序和回调重入保护；`BeepOnError`、多字符拒绝次数及全部输入场景仍待。 |
+| MaskedTextBox-008 | P1 | 🟡 | 已补 `TypeValidationEventArgs` 可派生/可空类型契约和已知基础类型、枚举的 AOT 安全转换路径；`ValidateText`、取消失焦验证、格式失败和真实输入仍待。 |
 | MaskedTextBox-009 | P2 | ⬜ | ReadOnly、TextAlign/TextAlignChanged，以及 MaskedTextBox 对 Multiline/AcceptsTab/MaxLength/WordWrap/Undo 等成员的限制和隐藏元数据，不能沿用 TextBox 的任意行为。 |
 | MaskedTextBox-010 | P2 | ⬜ | 中文输入法、emoji、代理对、双向文字、文化切换、粘贴/剪切/快捷键；原生预编辑期间不替换未提交字符。 |
 | MaskedTextBox-011 | P3 | ⬜ | Designer 中 Mask/PromptChar/Culture 初始化往返；AOT 实际输入/类型验证、三平台文本可访问性、Dispose 验证回调与资源释放。 |

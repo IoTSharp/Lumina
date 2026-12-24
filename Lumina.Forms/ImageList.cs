@@ -216,15 +216,43 @@ public sealed partial class ImageList : Component
             {
                 ValidateIndex(index);
                 ArgumentNullException.ThrowIfNull(value);
-                NativeImageListHandle handle = _owner.EnsureHandle();
-                using Bitmap bitmap = _owner.CreateBitmap(new ImageEntry { Original = value });
-                nint nativeBitmap = bitmap.GetHbitmap(Color.FromArgb(0));
+                ObjectDisposedException.ThrowIf(_owner._disposed, _owner);
+
+                ImageEntry entry = _entries[index];
+                Image replacement = (Image)value.Clone();
+                bool nativeHandleCreated = _owner.HandleCreated;
                 try
                 {
-                    if (Native.Replace(handle, index, nativeBitmap, 0) == 0)
-                        throw new InvalidOperationException("The native image list could not replace an image.");
+                    if (nativeHandleCreated)
+                    {
+                        using Bitmap bitmap = _owner.CreateBitmap(new ImageEntry
+                        {
+                            Original = replacement,
+                            TransparentColor = entry.TransparentColor,
+                        });
+                        nint nativeBitmap = bitmap.GetHbitmap(Color.FromArgb(0));
+                        try
+                        {
+                            if (Native.Replace(_owner._handle!, index, nativeBitmap, 0) == 0)
+                                throw new InvalidOperationException("The native image list could not replace an image.");
+                        }
+                        finally { _ = Native.DeleteObject(nativeBitmap); }
+                    }
+
+                    entry.Identity = value;
+                    Image? previous = entry.Original;
+                    entry.Original = replacement;
+                    previous?.Dispose();
+                    if (nativeHandleCreated)
+                    {
+                        entry.ReleaseOriginal();
+                    }
                 }
-                finally { _ = Native.DeleteObject(nativeBitmap); }
+                catch
+                {
+                    replacement.Dispose();
+                    throw;
+                }
                 _owner.ImagesChanged?.Invoke(_owner, EventArgs.Empty);
             }
         }
@@ -306,7 +334,8 @@ public sealed partial class ImageList : Component
         public void RemoveAt(int index)
         {
             ValidateIndex(index);
-            if (Native.Remove(_owner.EnsureHandle(), index) == 0)
+            ObjectDisposedException.ThrowIf(_owner._disposed, _owner);
+            if (_owner.HandleCreated && Native.Remove(_owner._handle!, index) == 0)
                 throw new InvalidOperationException("The native image list could not remove an image.");
             _entries[index].ReleaseOriginal();
             _entries.RemoveAt(index);
@@ -320,6 +349,7 @@ public sealed partial class ImageList : Component
         public void SetKeyName(int index, string name)
         {
             ValidateIndex(index);
+            ObjectDisposedException.ThrowIf(_owner._disposed, _owner);
             _entries[index].Key = name ?? string.Empty;
             _owner.ImagesChanged?.Invoke(_owner, EventArgs.Empty);
         }

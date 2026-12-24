@@ -11,6 +11,7 @@
 - 已补同线程外部宿主窗口快照、模态期间新增窗口禁用、嵌套模态 scope 转移、ThreadExceptionDialog 默认路径及外部宿主消息泵寿命边界。
 - 代码证据：`Lumina.Forms/Application.cs`、`ThreadExceptionDialog.cs`、`Win32.Application.cs`；新增 ThreadExceptionDialog 无窗口回归并入本轮 12 项定向测试。
 - 完整 COM/OLE 宿主协作、真实外部窗口/模态/重入运行、Designer、完整 AOT 交互仍未关闭；Application 父项保持 🟡。
+- 2026-12-24 M0 接续补 UI 循环注册完成前的退出请求暂存、消息队列完成后的 `WM_QUIT` 投递、循环停止后的晚到回调抑制和外部宿主主动退出清理。限定生命周期回归 26/26 通过，真实窗口、多 UI 线程现场运行、完整 COM 宿主、Designer 和 AOT 运行仍未关闭。
 
 ## 顺序任务
 

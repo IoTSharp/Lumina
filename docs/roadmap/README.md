@@ -2,7 +2,7 @@
 
 更新：2026-12-24，当前范围为 G0 环境与基线、M0 公共基础、Application 和项目收敛。**本索引是当前实施状态入口，控件/公共任务页是状态的唯一维护来源**。完成的明确子范围在同页“已完成任务”标记；ID、状态与范围保留，父项不随子项完成。按日期/批次的变更历史统一放在根目录 [CHANGELOG](../../CHANGELOG.md)。实施列和 [tasks.csv](tasks.csv)仍由现有工具生成。
 
-[剩余路线](../../ROADMAP.md) · [依赖顺序](execution.md) · [公共基础](foundations.md) · [附属契约](contracts.md) · [平台闸门](platforms.md) · [仓库任务](project-consolidation.md) · [验证门槛](validation.md) · [变更历史](../../CHANGELOG.md) · [文档导航](../index.md)
+[剩余路线](../../ROADMAP.md) · [依赖顺序](execution.md) · [公共基础](foundations.md) · [附属契约](contracts.md) · [平台后端方法](platform-backend-method.md) · [平台闸门](platforms.md) · [仓库任务](project-consolidation.md) · [验证门槛](validation.md) · [变更历史](../../CHANGELOG.md) · [文档导航](../index.md)
 
 ✅=明确范围代码完成；🧪=指定平台/范围验收通过；🚧=实施中；🟡=局部实现/未完整验收；⬜=待实现或待验；🔎=待验证；🚫=平台差异，不能算完成。当前无整类型开发完成行，也没有控件达到可宣称的完整 98% 验收。
 

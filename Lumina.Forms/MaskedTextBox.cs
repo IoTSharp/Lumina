@@ -436,8 +436,8 @@ public partial class MaskedTextBox : TextBoxBase
         base.OnKeyPress(e);
         if (_mask.Length == 0 || e.Handled) { return; }
         if (char.IsControl(e.KeyChar) && e.KeyChar != '\b') { return; }
-        e.Handled = true;
         if (ReadOnly) { return; }
+        e.Handled = true;
         if (e.KeyChar == '\b') { DeleteInput(Keys.Back, SelectionStart, SelectionLength); return; }
 
         MaskProvider source = _provider;
@@ -459,7 +459,6 @@ public partial class MaskedTextBox : TextBoxBase
         {
             _insertToggled = !_insertToggled;
             OnIsOverwriteModeChanged(EventArgs.Empty);
-            e.Handled = true;
         }
         else if (!ReadOnly && e.KeyCode is Keys.Back or Keys.Delete)
         {
@@ -855,17 +854,10 @@ public partial class MaskedTextBox : TextBoxBase
         if (targetType == typeof(TimeSpan) && TimeSpan.TryParse(value, culture, out TimeSpan timeSpan)) { converted = timeSpan; return true; }
         if (targetType == typeof(Guid) && Guid.TryParse(value, out Guid guid)) { converted = guid; return true; }
 
-        if (targetType.IsEnum)
+        if (targetType.IsEnum && Enum.TryParse(targetType, value, ignoreCase: false, out object? enumValue))
         {
-            try
-            {
-                converted = Enum.Parse(targetType, value, ignoreCase: false);
-                return true;
-            }
-            catch (ArgumentException)
-            {
-                // Fall through to the same deterministic failure message used by other unsupported values.
-            }
+            converted = enumValue;
+            return true;
         }
 
         message = $"The value could not be converted to {validatingType.FullName}; only AOT-safe primitive and framework conversions are supported.";

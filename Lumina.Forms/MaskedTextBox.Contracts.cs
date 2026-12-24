@@ -20,7 +20,7 @@ public enum InsertKeyMode
 }
 
 /// <summary>Provides data for the <see cref="MaskedTextBox.MaskInputRejected"/> event.</summary>
-public sealed class MaskInputRejectedEventArgs : EventArgs
+public class MaskInputRejectedEventArgs : EventArgs
 {
     public MaskInputRejectedEventArgs(int position, MaskedTextResultHint rejectionHint)
     {
@@ -37,11 +37,10 @@ public sealed class MaskInputRejectedEventArgs : EventArgs
 public delegate void MaskInputRejectedEventHandler(object? sender, MaskInputRejectedEventArgs e);
 
 /// <summary>Provides data for the <see cref="MaskedTextBox.TypeValidationCompleted"/> event.</summary>
-public sealed class TypeValidationEventArgs : EventArgs
+public class TypeValidationEventArgs : EventArgs
 {
-    public TypeValidationEventArgs(Type validatingType, bool isValidInput, object? returnValue, string? message)
+    public TypeValidationEventArgs(Type? validatingType, bool isValidInput, object? returnValue, string? message)
     {
-        ArgumentNullException.ThrowIfNull(validatingType);
         ValidatingType = validatingType;
         IsValidInput = isValidInput;
         ReturnValue = returnValue;
@@ -56,7 +55,7 @@ public sealed class TypeValidationEventArgs : EventArgs
 
     public object? ReturnValue { get; }
 
-    public Type ValidatingType { get; }
+    public Type? ValidatingType { get; }
 }
 
 /// <summary>Represents a handler for masked text type validation.</summary>

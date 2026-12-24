@@ -1,8 +1,8 @@
 # LuminaForms 剩余路线图
 
-更新：2026-12-23（Asia/Shanghai），以批次 069 后的文档交接为基点。**用户已授权恢复 M0 公共基础、Application 和项目收敛实现；M1 及后续范围保持未授权。**
+更新：2026-12-24（Asia/Shanghai），以批次 069 后的文档交接和平台后端方法收口为基点。**用户已授权恢复 M0 公共基础、Application 和项目收敛实现；M1 及后续范围保持未授权。**
 
-本页只保留尚未完成的工作与依赖。任务状态的唯一维护来源是[逐控件/公共任务页](docs/roadmap/README.md)，实施列与 [tasks.csv](docs/roadmap/tasks.csv)由现有工具生成。已完成的明确子范围在原任务页“已完成任务”中标记，变更历史统一见根目录 [CHANGELOG](CHANGELOG.md)。
+本页只保留尚未完成的工作与依赖。任务状态的唯一维护来源是[逐控件/公共任务页](docs/roadmap/README.md)，实施列与 [tasks.csv](docs/roadmap/tasks.csv)由现有工具生成。已完成的明确子范围在原任务页“已完成任务”中标记，交付历史统一见根目录 [CHANGELOG](CHANGELOG.md)，平台后端方法统一见[平台后端方法](docs/roadmap/platform-backend-method.md)。
 
 ## 风险优先顺序
 
@@ -25,7 +25,15 @@
 
 详细依赖、验收边界和阶段跳过规则见[执行顺序](docs/roadmap/execution.md)。里程碑均未完成；当前没有控件具有完整逐项 98% 验收结论。
 
-2026-11-11 M0 接续实现已完成一组可审查代码范围：MaskedTextBox 直接层级/真实模型、ListView 集合/ImageList/Group 确定范围、Application 外部宿主模态 scope 和 ThreadExceptionDialog 默认路径、Designer 资源转换的二进制 Font 与 AOT 组件容器。上述范围仍保持父任务 🟡；完整 API、Designer/真机/AOT 运行、平台和历史全量门槛没有因编译或定向回归关闭。
+当前 M0 接续按以下顺序处理未完成范围。每一行仍使用原任务页和固定任务 ID，完成代码范围后才回写状态，不把局部回归视为完整控件或平台验收。
+
+| 顺序 | 当前范围 | 主要任务入口 | 交付边界 |
+| --- | --- | --- | --- |
+| 1 | ApplicationContext 和 Application 宿主 | `ApplicationContext-04`、`FND-002`、Application 相关未完成行 | 无主窗、多窗口、取消关闭、外部宿主并发和异常/OLE 的确定范围 |
+| 2 | ListView 原生选择和集合契约 | `ListView-04`、`ListView-05`、`FND-003` | 原生选择通知、选择集合同步、列/项集合所属和失败回滚的确定范围 |
+| 3 | MaskedTextBox 输入和验证 | `MaskedTextBox-005`～`MaskedTextBox-008`、`FND-001` | 输入拒绝、插入模式、通知顺序、类型验证和 AOT 安全已知类型路径 |
+| 4 | G1 Windows 出口闸门 | `REP-001`、`FND-004`、Control/Form 未完成边界 | 真实窗口、Designer/resx、输入、DPI、资源、关闭和 Native AOT 交互 |
+| 5 | XPL 资源和原生后端原型 | `XPL-001`～`XPL-014` | 先冻结资源身份，再做 GTK4 和 AppKit 有限原生切片 |
 
 ## 验收与不可变约束
 

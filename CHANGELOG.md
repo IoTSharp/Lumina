@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 路线图重梳理与平台后端方法 — 2026-12-24
+
+- 新增[平台后端方法](docs/roadmap/platform-backend-method.md)，记录从 libui-ng 学到的公共语义、公共生命周期、原生控件、UI 线程、C ABI 边界、构建矩阵和消费者验证方法。
+- 明确 libui-ng 的公共面是 C ABI，内部实现仍使用 Windows C++、Unix C 和 macOS Objective-C。Lumina 采用其平台后端组织方式，继续以 `Lumina.Forms` WinForms 兼容 API、托管布局、Designer/resx 和 AOT 契约为公共基线。
+- 明确 libui-ng 只作为学习样本，Lumina 不链接、调用或依赖 libui-ng。平台实现继续由自己的 C#、Win32、GTK4、AppKit 和必要的内部 native C ABI 维护。
+- 明确 GTK3 参考源码不能直接作为 Lumina GTK4 后端，Box/Form/Grid 语义不能替代 WinForms 布局，native handle 不能取代托管控件所有权。
+- 将已交付的 M0 限定范围集中记录在本文件，并保留原任务页的完成 ID、父项状态和未验证边界。当前已交付范围包括 `ApplicationContext-01/02/03/05/06`、`MaskedTextBox-001/003/004`、ListView 集合/ImageList/Group 的确定范围、外部宿主模态 scope、ThreadExceptionDialog 默认路径、资源构建转换和 AOT 组件容器分离。
+- 将当前待实现范围收敛到路线图和任务页。下一顺序是 ApplicationContext 宿主生命周期、ListView 原生选择与集合契约、MaskedTextBox 输入通知与类型验证，然后进入 G1 和 XPL 平台原型。
+- 没有因为文档重排而宣称 Linux GTK4、macOS AppKit、Linux Drawing、Designer 往返、真实窗口或完整 Native AOT 运行已经完成。
+- 完成 Application 宿主 M0 限定范围，补 UI 循环注册竞态、退出请求暂存、停止后的晚到回调抑制和外部宿主主动退出清理。新增生命周期回归 4/4，合并 Application/OLE/异常/退出回归 26/26。
+- 完成 ListView M0 限定范围，补 `LVN_ITEMCHANGED` 选择通知、`ListViewItem.Selected`、无句柄 `SelectedItems`/`SelectedIndices`、事件顺序、ImageList 替换/释放和集合所属清理。新增回归 4/4，既有列表/ImageList 回归 371/371。
+- 完成 MaskedTextBox M0 限定范围，补输入通知边界、InsertKeyMode、拒绝事件参数、重入保护和已知类型 AOT 转换路径。新增 7 项无窗口测试已纳入本轮合并定向回归。
+- 完整 `Lumina.slnx` Release 编译通过，0 错误、0 警告（本次使用 `WarningLevel=0` 控制输出）；合并 M0 定向回归 416/416 通过。真实窗口、Designer、Native AOT 运行、全量测试、Linux/macOS 和平台后端仍未运行。
+
 ### G0 and M0 implementation — 2026-12-24
 
 - Added a bounded G0 validator for the .NET 10.0.11 reference inventory, including 1,095 types, 61,240 effective members, 9,047 interface members and the fixed 2,204-task ID set. Export is left untouched when validation fails.

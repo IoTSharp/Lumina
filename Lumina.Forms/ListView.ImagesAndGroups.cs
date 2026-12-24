@@ -79,6 +79,14 @@ public partial class ListView
             if (_stateImageList is not null) UnsubscribeImageList(_stateImageList);
         }
         base.Dispose(disposing);
+        if (disposing)
+        {
+            // Release collection ownership after the native handle is gone so
+            // disposal does not request another native synchronization pass.
+            _groups.Clear();
+            _columns.Clear();
+            _items.Clear();
+        }
     }
 
     internal void RefreshImageLists()

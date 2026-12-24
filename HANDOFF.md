@@ -34,6 +34,7 @@
 - `Application` 已补外部宿主顶层窗口快照、模态期间动态窗口 scope、嵌套 scope 转移、宿主消息泵寿命边界和 ThreadExceptionDialog 默认路径。
 - 资源构建链已补 NRBF 四字段 Font → LFR1 primitive 记录，生成的 AOT 组件容器分离匿名注册和名称契约；原始 Designer/resx 不改。
 - 2026-12-24 继续按 M0 排雷顺序推进：`MaskedTextBox-003/004` 的显示、完成状态和提示符/密码确定范围已标 ✅；`ApplicationContext-04` 增加主窗 `FormClosed`/`HandleDestroyed` 一次性退出通知并保持 🟡；`ListView-04` 增加选择集合、焦点/顶部项、可见性、矩形和命中测试入口并保持 🟡。新增无窗口/未建句柄回归共 19/19 通过。
+- 2026-12-24 M0 接续批次已完成三个互不重叠的限定范围：Application 补 UI 循环注册竞态和外部宿主退出清理；ListView 补 `LVN_ITEMCHANGED`、托管选择同步、无句柄选择集合、ImageList 替换/释放和所属清理；MaskedTextBox 补输入通知、InsertKeyMode、拒绝事件重入和已知类型 AOT 转换路径。新增回归和既有相关回归合并为 416/416 通过。
 
 上述范围均为父任务内的部分代码完成，不能关闭完整控件、Application、资源/AOT 或平台验收任务。完整 OLE/COM 宿主、ImageStream/Designer streamer、通用 ApplyResources、VirtualMode/OwnerDraw、真实窗口/Designer/完整交互和 Linux/macOS 仍开放。
 
@@ -42,14 +43,15 @@
 - PASS：最终 Release 方案及固定 Demo 双目标编译，0错误/1323警告；未隐藏警告，回执在 `artifacts/g0-m0-20261223-4dac/release.json`。
 - PASS：新增退出、集合归属和句柄重建回归 8/8，Application/OLE、键盘队列、生命周期、同步上下文、集合和句柄相关回归 47/47；全量测试仍未重跑。
 - PASS：WinForms、Lumina.Forms 和 Windows x64 Native AOT 资源探针均通过；NativeFormsDemo 与 Lumina.NotepadDemo 的 Windows x64 Native AOT 发布均通过，详细回执在 `artifacts/g0-m0-20261223-4dac`。
-- PASS：固定基线和路线图校验均通过，包含 .NET 10.0.11、1095 类型、61240 成员、9047 接口成员、2204 任务 ID，Git 空白检查通过。
+- PASS：固定基线和路线图校验均通过，包含 .NET 10.0.11、1095 类型、61240 成员、9047 接口成员、2204 任务 ID；保留 CRLF 的 `ListViewItem.cs` 通过 `core.whitespace=cr-at-eol` 检查，仓库默认 whitespace 检查的 CRLF 提示已单独记录。
 - NOT_RUN：全量测试、Windows 真机/设计器/完整窗口交互、Linux/macOS 和本次 hosted CI 仍待执行。历史 064 FAIL、065 超时、UNKNOWN 和 NOT_RUN 均保留。
 - PASS：本轮修复后 NativeFormsDemo 原生 AOT 产物生成且展开日志无 IL2026/IL2046/IL3050 警告；可见启动、输入、模态、关闭、Designer 往返与现场验收仍待。
 - PASS：`dd09cf555c03ced014674d988a3540bcacc800bb` 已推送并由 `git ls-remote` 回读一致；本轮完整 `Lumina.slnx` Release 集成编译 0 错误，定向 M0 回归 19/19。该编译使用 `WarningLevel=0` 仅限制输出，既有警告基线仍按验证页保留。
+- PASS：本批完整 `Lumina.slnx` Release 集成编译 0 错误、0 警告（使用 `WarningLevel=0` 控制输出）；ApplicationContext 宿主回归 26/26、ListView 新增 4/4、既有 ListView/ImageList 371/371 和合并 M0 定向回归 416/416 通过。真实窗口、Designer、Native AOT 运行、全量测试和 Linux/macOS 仍 NOT_RUN。
 
 M0 尚不能整体标为完成。剩余真实代码包括 MaskedTextBox 完整成员/IME/Designer、完整列表集合 API/ImageList/分组/样式、外部宿主 COM/OLE、通用 ApplyResources、VirtualMode/OwnerDraw，以及真实窗口、Designer、完整交互和 Linux/macOS 验收。各范围继续使用原任务 ID，完成基础类不关闭完整控件或父项。真机验收依用户要求集中后置，不由本轮编译、AOT 发布或定向回归推导 98%。
 
-本轮编码后，下一排雷仍留在 M0 的未完成边界。优先顺序是 ApplicationContext 的无主窗/多窗口/取消关闭与宿主并发、ListView 的原生选择通知和剩余集合契约、MaskedTextBox 的输入通知/类型验证，然后才进入 G1 Windows 真实窗口和 Designer/AOT 交互闸门。不得把 19/19 定向通过解释为真实窗口或 98% 兼容验收。
+本轮编码后，下一排雷仍留在 M0 的未完成边界。优先顺序是 ApplicationContext 的无主窗/多窗口/取消关闭与宿主并发，ListView 的复选框/编辑/图像/分组和句柄重建契约，MaskedTextBox 的掩码边界/验证/IME，然后才进入 G1 Windows 真实窗口和 Designer/AOT 交互闸门。不得把 416/416 定向通过解释为真实窗口或 98% 兼容验收。
 
 ## 工作与资源
 

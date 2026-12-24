@@ -4,6 +4,10 @@ Windows 兼容优先推进；Linux/macOS 先做受限原型，确认可行再扩
 
 产品约束以根目录 [PROJECT_REQUIREMENTS.md](../../PROJECT_REQUIREMENTS.md) 为准；本文把这些要求落实到现有 XPL 规划，不改变当前编码批次归属。
 
+跨平台后端的直接学习结论和实现边界见[平台后端方法](platform-backend-method.md)。Lumina 只学习 libui-ng 的 C ABI、公共语义、平台后端和生命周期分离方式，不链接、调用或依赖 libui-ng。实际平台实现继续由 Lumina 自己的 C#、Win32、GTK4、AppKit 和必要的内部 native C ABI 维护，并继续保留 WinForms 公共 API、Designer/resx、托管布局和按 OS/RID 选择 Drawing 提供者的约束。
+
+本页的 GTK4、AppKit、Cairo/Pango 和 CoreGraphics/CoreText 仍是原型候选。源码组织、编译通过和无窗口探针不能代替目标平台的真实窗口、资源、输入、AOT 和释放验收。
+
 ## 已确定的 Drawing 依赖策略
 
 用户于 2026-10-15 确定：Windows 不引入自有 Drawing 包、wrapper 或 facade，直接使用官方 `System.Drawing.Common`；Linux 才使用自有实现。Linux 的 PackageId 为 `Lumina.Drawing.Common`，公共命名空间保留 `System.Drawing`；AssemblyName 优先验证 `System.Drawing.Common`，完整身份与发布方案通过 XPL-002 后冻结。包名与程序集名分别管理，同名不等于完整二进制兼容。

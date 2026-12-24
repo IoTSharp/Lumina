@@ -26,7 +26,7 @@ public partial class ListView
     internal unsafe void SynchronizeColumns()
     {
         nint handle = NativeHandle;
-        if (handle == 0) { return; }
+        if (handle == 0 || IsDisposed) { return; }
         if (_synchronizingColumns || _synchronizingItems || _synchronizingGroups)
         {
             _columnsSynchronizationPending = true;
@@ -88,7 +88,7 @@ public partial class ListView
     internal unsafe void SynchronizeItems()
     {
         nint handle = NativeHandle;
-        if (handle == 0) { return; }
+        if (handle == 0 || IsDisposed) { return; }
         if (_synchronizingItems || _synchronizingGroups)
         {
             _itemsSynchronizationPending = true;
@@ -101,7 +101,10 @@ public partial class ListView
             Dictionary<ListViewItem, uint> states = new(ReferenceEqualityComparer.Instance);
             for (int index = 0; index < _nativeItems.Count; index++)
             {
-                states[_nativeItems[index]] = unchecked((uint)Win32.SendMessageW(handle, Win32.LVM_GETITEMSTATE, index, 0xF003));
+                ListViewItem item = _nativeItems[index];
+                uint state = unchecked((uint)Win32.SendMessageW(handle, Win32.LVM_GETITEMSTATE, index, 0xF003));
+                states[item] = state;
+                item.SetSelectedStateFromNative((state & LVIS_SELECTED) != 0);
             }
             nint cleared = Win32.SendMessageW(handle, Win32.LVM_DELETEALLITEMS, 0, 0);
             if (NativeHandle != handle || IsDisposed) { return; }
@@ -116,6 +119,9 @@ public partial class ListView
             {
                 ListViewItem item = items[index];
                 string text = item.Text;
+                uint state = states.TryGetValue(item, out uint previousState)
+                    ? previousState
+                    : (item.Selected ? LVIS_SELECTED : 0u);
                 fixed (char* pointer = text)
                 {
                     Win32.LVITEMW native = new()
@@ -125,7 +131,7 @@ public partial class ListView
                         pszText = (nint)pointer,
                         iImage = ResolveImageIndex(item),
                         iGroupId = ResolveGroupId(item),
-                        state = states.GetValueOrDefault(item),
+                        state = state,
                         stateMask = 0xF003,
                     };
                     nint inserted = Win32.SendMessageW(handle, Win32.LVM_INSERTITEMW, 0, (nint)(&native));
@@ -149,7 +155,7 @@ public partial class ListView
 
     internal void SynchronizeItem(ListViewItem item)
     {
-        if (NativeHandle == 0) { return; }
+        if (NativeHandle == 0 || IsDisposed) { return; }
         if (_synchronizingItems || _synchronizingGroups)
         {
             _itemsSynchronizationPending = true;

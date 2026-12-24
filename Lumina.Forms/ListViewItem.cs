@@ -22,6 +22,7 @@ public class ListViewItem
     private string _imageKey = string.Empty;
     private ListView? _listView;
     private ListViewGroup? _group;
+    private bool _selected;
 
     /// <summary>
     /// Initializes a new list view item with empty primary text.
@@ -116,9 +117,19 @@ public class ListViewItem
     [Browsable(false)]
     public int Index => _listView?.Items.IndexOf(this) ?? -1;
 
-    internal void AttachToListView(ListView? listView) => _listView = listView;
+    internal void AttachToListView(ListView? listView)
+    {
+        if (listView is null && _group is not null)
+        {
+            _group.Items.Remove(this);
+        }
+
+        _listView = listView;
+    }
 
     internal void AttachToGroup(ListViewGroup? group) => _group = group;
+
+    internal void SetSelectedStateFromNative(bool selected) => _selected = selected;
 
     internal int SubItemCount => _subItemData.Count;
 
@@ -257,6 +268,26 @@ public class ListViewItem
     [Category("Appearance")]
     [DefaultValue(true)]
     public bool UseItemStyleForSubItems { get; set; } = true;
+
+    /// <summary>
+    /// Gets or sets whether this item is selected in its owning list view.
+    /// </summary>
+    [Browsable(false)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public bool Selected
+    {
+        get => _selected;
+        set
+        {
+            if (_selected == value)
+            {
+                return;
+            }
+
+            _selected = value;
+            _listView?.SetItemSelected(this, value);
+        }
+    }
 
     /// <summary>
     /// Returns a string containing the item's primary text.
